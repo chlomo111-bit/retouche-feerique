@@ -184,6 +184,11 @@ section{padding:22px 0;border-top:1px solid var(--line)}
    <label class="sw"><span>Ventre mis en valeur<small>Mains et lumière qui guident le regard vers le ventre</small></span><input type="checkbox" id="belly" checked></label>
    <label class="sw"><span>Garder la pose<small>Même posture que sur la photo d'origine</small></span><input type="checkbox" id="pose" checked></label>
    <h3 style="margin-top:14px">Nombre de versions</h3><div class="chips" id="count"></div>
+   <h3 style="margin-top:14px">Moteur</h3><div class="chips" id="eng"></div>
+   <p style="margin:6px 0 0;color:var(--mute);font-size:13px">« Visage fidèle » garde mieux les traits (un peu plus cher).</p>
+   <label class="sw"><span>Verrouiller le visage<small>Recolle ton vrai visage sur le résultat, couleurs adaptées. À utiliser sur portraits et couples</small></span><input type="checkbox" id="lock" checked></label>
+   <h3 style="margin-top:14px">Mes presets</h3><div class="chips" id="presets"></div>
+   <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="pname" placeholder="Nom du preset" maxlength="40" style="flex:1;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;color:var(--ink)"><button type="button" class="chip" id="psave">Enregistrer</button></div>
   </div>
  </div>
 </section>
@@ -246,7 +251,9 @@ section{padding:22px 0;border-top:1px solid var(--line)}
   <div id="gmine">
    <input class="gs" id="gq" type="search" placeholder="Chercher (cliente, séance, lieu)…">
    <div class="gt" id="gfil"></div>
+   <div id="gshare" style="margin:8px 0"></div>
    <div class="hg" id="hg"></div>
+   <p style="margin:18px 0 0"><button type="button" class="chip" id="bk">Télécharger la sauvegarde</button></p>
   </div>
   <div id="ghf" hidden>
    <div class="hg" id="hh"></div>
@@ -256,7 +263,7 @@ section{padding:22px 0;border-top:1px solid var(--line)}
  </div>
 </section>
 <div id="fs" role="dialog" aria-label="Photo en plein écran">
- <div class="bar"><span id="fsl"></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="dl" id="fsd">Télécharger</button><button type="button" id="fss" style="display:none">Save the date</button><button type="button" id="fsr" style="display:none">Refaire</button><button type="button" id="fsu" style="display:none">Retoucher</button><button type="button" id="fsz">Zoom</button><button type="button" id="fsdel" style="display:none">Supprimer</button><button type="button" id="fsx" aria-label="Fermer">✕</button></span></div>
+ <div class="bar"><span id="fsl"></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="dl" id="fsd">Télécharger</button><button type="button" id="fss" style="display:none">Save the date</button><button type="button" id="fsr" style="display:none">Refaire</button><button type="button" id="fsu" style="display:none">Retoucher</button><button type="button" id="fsw" style="display:none">Filigrane</button><button type="button" id="fs4" style="display:none">4K</button><button type="button" id="fsz">Zoom</button><button type="button" id="fsdel" style="display:none">Supprimer</button><button type="button" id="fsx" aria-label="Fermer">✕</button></span></div>
  <div class="stage" id="fst"><img id="fsi" alt=""><div id="fsc" hidden></div></div>
  <div class="nav"><button type="button" id="fsp" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">‹</button><span id="fsn"></span><button type="button" id="fsnx" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">›</button></div>
 </div>
@@ -317,7 +324,8 @@ let cfg={price:.0645,hfCredits:1.5},me={pass:false,hf:null},mode='';try{mode=loc
 const art=(s,w)=>{const [a,b,c,d]=s.c;let r='';for(let i=0;i<26;i++){const x=(i*37+s.id.length*13)%100,y=(i*53+7)%70,z=1+(i%4);r+=`<circle cx="${x}" cy="${y}" r="${z*.45}" fill="${d}" opacity="${.35+(i%3)*.2}"/>`}
  return `<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g${w}${s.id}" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${c}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></radialGradient><linearGradient id="d${w}${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="100" height="125" fill="url(#g${w}${s.id})"/>${r}<circle cx="50" cy="34" r="16" fill="${d}" opacity=".18"/><path d="M50 30c-4 0-6 3-6 6s2 6 6 6 6-3 6-6-2-6-6-6zM44 44c-6 3-8 10-8 16l3 2c-3 10-20 40-30 63h82C81 102 64 72 61 62l3-2c0-6-2-13-8-16z" fill="url(#d${w}${s.id})" opacity=".92"/><ellipse cx="55" cy="66" rx="7" ry="8" fill="${c}" opacity=".5"/><rect y="110" width="100" height="15" fill="${a}" opacity=".45"/></svg>`};
 const chips=(id,list,key,lab,multi)=>{$(id).innerHTML=list.map((x,i)=>{const on=multi?st[key].includes(i):st[key]===i;const dot=key==='c'?`<i class="dot" style="background:${x[1]}"></i>`:'';return `<button type="button" class="chip" data-k="${key}" data-i="${i}" aria-pressed="${on}">${dot}${lab(x)}</button>`}).join('')};
-const price=n=>mode==='hf'?(n*cfg.hfCredits).toString().replace('.',',')+' crédits Higgsfield':(Math.ceil(n*cfg.price*100)/100).toFixed(2).replace('.',',')+' $';
+const engCr=()=>(cfg.engines&&cfg.engines[st.eng||'seedream'])||cfg.hfCredits;
+const price=n=>mode==='hf'?(n*engCr()).toString().replace('.',',')+' crédits Higgsfield':(Math.ceil(n*cfg.price*100)/100).toFixed(2).replace('.',',')+' $';
 function draw(){
  chips('sess',K,'k',x=>x.n);
  $('cats').innerHTML=CAT.map((c,i)=>`<button type="button" class="chip" data-cat="${c[0]}" aria-pressed="${st.cat===c[0]}">${c[1]}</button>`).join('');
@@ -330,10 +338,13 @@ function draw(){
  chips('count',N.map(n=>[n+(n>1?' versions':' version')]),'n',x=>x[0]);
  const np=Math.max(1,photos.length),tot=N[st.n]*np;$('sum').innerHTML=`<b>${K[st.k].n} · ${st.b.only?'Beauté seule':s.n}</b><br>${np>1?np+' photos × ':''}${N[st.n]} image${N[st.n]>1?'s':''} · ≈ ${price(tot)}`;
  drawAcct();
+ $('eng').innerHTML=[['seedream','Rapide'],['nano','Visage fidèle']].map(x=>`<button type="button" class="chip" data-eng="${x[0]}" aria-pressed="${(st.eng||'seedream')===x[0]}">${x[1]} · ${(cfg.engines&&cfg.engines[x[0]])||''} cr.</button>`).join('');
+ $('lock').checked=st.lock!==false;
+ if(typeof drawPresets==='function')drawPresets();
  if(typeof drawStd==='function'){drawStd();drawBeaute()}
  try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}
 }
-document.addEventListener('click',ev=>{
+document.addEventListener('click',ev=>{const e1=ev.target.closest('[data-eng]');if(e1){st.eng=e1.dataset.eng;draw();return}
  const b=ev.target.closest('[data-s],[data-k],[data-cat]');if(!b)return;
  if(b.dataset.cat){st.cat=b.dataset.cat;if(!S.find(x=>x.id===st.s&&x.cat===st.cat))st.s=S.find(x=>x.cat===st.cat).id}
  else if(b.dataset.s)st.s=b.dataset.s;
@@ -349,7 +360,7 @@ let galInit=false;
 async function refresh(){
  try{me=await api('/api/me')}catch(e){me={pass:false,hf:null}}
  pickMode();$('login').hidden=!!me.pass;$('demo').hidden=!(cfg.demo&&mode==='fal');draw();
- if(me.pass&&!galInit){galInit=true;loadGal()}
+ if(me.pass&&!galInit){galInit=true;loadGal();loadPre()}
  if(!me.pass)galInit=false;
 }
 function drawAcct(){
@@ -375,7 +386,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();PASS=$('pw').valu
 
 /* photo */
 let photo='',photos=[];
-const loadPhoto=f=>new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,2048/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.9))};img.onerror=()=>ko(new Error('Photo illisible'));img.src=u});
+const loadPhoto=f=>new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.88))};img.onerror=()=>ko(new Error('Photo illisible'));img.src=u});
 function setPhotos(list){photos=list;photo=list[0]||'';$('prev').src=photo;$('prev').hidden=!photo;$('dropTxt').hidden=!!photo;$('drop').classList.toggle('has',!!photo);$('pcount').hidden=list.length<2;$('pcount').textContent=list.length+' photos';draw()}
 $('file').addEventListener('change',async e=>{const fs_=[...e.target.files].slice(0,12);if(!fs_.length)return;try{setPhotos(await Promise.all(fs_.map(loadPhoto)))}catch(x){setState(x.message,true)}});
 $('swap').addEventListener('click',e=>{e.preventDefault();$('file').click()});
@@ -472,7 +483,7 @@ const cmpEl=(a,b)=>{const d=document.createElement('div');d.className='cmp';cons
 /* plein écran */
 let FS={list:[],i:0};
 async function fsShow(){const it=FS.list[FS.i];$('fsl').textContent=it.label;$('fsn').textContent=`${FS.i+1} / ${FS.list.length}`;$('fsp').style.visibility=$('fsnx').style.visibility=FS.list.length>1?'visible':'hidden';
- $('fsd').style.display=it.name?'':'none';$('fsdel').style.display=it.hid?'':'none';$('fsr').style.display=it.hs?'':'none';$('fsu').style.display=it.name?'':'none';$('fss').style.display=it.name?'':'none';
+ $('fsd').style.display=it.name?'':'none';$('fsdel').style.display=it.hid?'':'none';$('fsr').style.display=it.hs?'':'none';$('fsu').style.display=it.name?'':'none';$('fss').style.display=it.name?'':'none';$('fsw').style.display=it.name?'':'none';$('fs4').style.display=/\/api\/img\//.test(it.path||it.src||'')&&it.name?'':'none';
  $('fsc').hidden=!it.cmp;$('fsi').hidden=!!it.cmp;
  if(it.cmp){$('fsc').textContent='';$('fsc').append(cmpEl(it.cmp[0],it.cmp[1]));return}
  $('fsi').src='';try{$('fsi').src=await objUrl(it.src)}catch(e){$('fsi').alt='Image indisponible'}}
@@ -491,17 +502,88 @@ $('fss').onclick=async()=>{const it=FS.list[FS.i];if(!it.name)return;if(!(st.std
 $('fsu').onclick=async()=>{const it=FS.list[FS.i];try{setPhotos([await loadPhoto(await blob(it.src))]);fsClose();tab('c');setState('Photo chargée : choisis le décor puis crée la retouche.',false)}catch(e){alert('Impossible de charger cette image')}};
 $('fsr').onclick=async()=>{const it=FS.list[FS.i];if(!it.hs)return;try{Object.assign(st,it.hs.st||{});for(const k of['keepfit','face','pose','belly'])if(k in (it.hs.tg||{}))$(k).checked=it.hs.tg[k];if(it.ho)setPhotos([await loadPhoto(await blob(it.ho))]);else draw();fsClose();tab('c');setState('Réglages repris. Change ce que tu veux puis relance.',false)}catch(e){alert('Impossible de reprendre cette retouche')}};
 document.addEventListener('keydown',e=>{if(!$('fs').classList.contains('on'))return;if(e.key==='Escape')fsClose();if(e.key==='ArrowLeft')$('fsp').click();if(e.key==='ArrowRight')$('fsnx').click()});
-async function show(urls,before,label,append){
+async function show(urls,before,label,append,paths){
  const g=$('rg');if(!append)g.textContent='';
  let comp=urls.map(()=>null);if(stOn()){try{comp=await Promise.all(urls.map(u=>composeStd(u)))}catch(e){comp=urls.map(()=>null)}}
  if(label){const h=document.createElement('p');h.style.cssText='grid-column:1/-1;margin:6px 0 0;font-weight:700';h.textContent=label;g.append(h)}
- const all=[{src:before,label:'Avant'},...urls.map((u,i)=>({src:comp[i]||u,raw:u,label:(urls.length>1?`Version ${i+1}`:'Après')+(comp[i]?' · Save the date':''),name:comp[i]?`save-the-date-${i+1}.jpg`:`retouche-feerique-${i+1}.jpg`}))];
+ const all=[{src:before,label:'Avant'},...urls.map((u,i)=>({src:comp[i]||u,path:(paths||urls)[i],ai:(paths&&paths[i]!==u)?paths[i]:'',raw:u,label:(urls.length>1?`Version ${i+1}`:'Après')+(comp[i]?' · Save the date':''),name:comp[i]?`save-the-date-${i+1}.jpg`:`retouche-feerique-${i+1}.jpg`}))];
  all.forEach((it,idx)=>{const f=document.createElement('figure'),im=document.createElement('img');im.alt=it.label;im.style.cursor='zoom-in';im.onclick=()=>fsOpen(all,idx);objUrl(it.src).then(u=>im.src=u).catch(()=>{im.alt='Image indisponible'});
   const c=document.createElement('figcaption'),sp=document.createElement('span');sp.textContent=it.label;c.append(sp);
   const o=document.createElement('button');o.type='button';o.textContent='Plein écran';o.onclick=()=>fsOpen(all,idx);c.append(o);
   if(it.name){const b=document.createElement('button');b.type='button';b.className='main';b.textContent='Télécharger';b.onclick=()=>dl(it.src,it.name);c.append(b);if(it.raw){const r=document.createElement('button');r.type='button';r.textContent='Sans texte';r.onclick=()=>dl(it.raw,`retouche-sans-texte-${idx}.jpg`);c.append(r)}const k=document.createElement('button');k.type='button';k.textContent='Comparer';k.onclick=()=>fsOpen([{src:'',label:'Avant / Après',cmp:[before,it.raw||it.src]},...all],0);c.append(k)}
   f.append(im,c);g.append(f)});
 }
+
+/* verrouillage du visage : recolle le vrai visage de la photo d'origine sur le résultat de l'IA */
+const OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+let _fl=null;
+async function detectFaces(imgEl){
+ if(window.__detect)return window.__detect(imgEl);
+ if(!_fl){const T='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const m=await import(T+'/vision_bundle.mjs'),fs_=await m.FilesetResolver.forVisionTasks(T+'/wasm');
+  _fl=await m.FaceLandmarker.createFromOptions(fs_,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:4})}
+ const r=_fl.detect(imgEl),W=imgEl.naturalWidth,H=imgEl.naturalHeight;
+ return r.faceLandmarks.map(l=>{const P=i=>[l[i].x*W,l[i].y*H],a=P(468),b=P(473),e=a[0]<b[0]?[a,b]:[b,a];return{eyes:e,oval:OVAL.map(P)}}).sort((p,q)=>p.eyes[0][0]-q.eyes[0][0])}
+function boxBlur(a,w,h,r){const t=new Float32Array(a.length);for(let p=0;p<3;p++){
+  for(let y=0;y<h;y++){let s=0;const o=y*w;for(let x=-r;x<=r;x++)s+=a[o+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[o+x]=s/(2*r+1);s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){a[y*w+x]=s/(2*r+1);s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}}
+ return a}
+async function lockFace(origSrc,resSrc){
+ const [io,ir]=await Promise.all([loadImg(await objUrl(origSrc)),loadImg(await objUrl(resSrc))]);
+ const [fo,fr]=await Promise.all([detectFaces(io),detectFaces(ir)]);
+ if(!fo.length||fo.length!==fr.length)return null;
+ const W=ir.naturalWidth,H=ir.naturalHeight,cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d');cx.drawImage(ir,0,0);
+ for(let k=0;k<fo.length;k++){
+  const [o1,o2]=fo[k].eyes,[r1,r2]=fr[k].eyes,do_=Math.hypot(o2[0]-o1[0],o2[1]-o1[1]),dr=Math.hypot(r2[0]-r1[0],r2[1]-r1[1]),sc=dr/do_,th=Math.atan2(r2[1]-r1[1],r2[0]-r1[0])-Math.atan2(o2[1]-o1[1],o2[0]-o1[0]);
+  const a=sc*Math.cos(th),b=sc*Math.sin(th),om=[(o1[0]+o2[0])/2,(o1[1]+o2[1])/2],rm=[(r1[0]+r2[0])/2,(r1[1]+r2[1])/2],tx=rm[0]-(a*om[0]-b*om[1]),ty=rm[1]-(b*om[0]+a*om[1]);
+  /* zone du visage = ovale détecté sur le résultat, front coupée sous la racine des cheveux, légèrement réduite */
+  const top=rm[1]-dr*.95,poly=fr[k].oval.map(p=>[rm[0]+(p[0]-rm[0])*.95,Math.max(top,rm[1]+(p[1]-rm[1])*.95)]);
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;poly.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])});
+  const pd=Math.round(dr*.4);x0=Math.max(0,Math.floor(x0-pd));y0=Math.max(0,Math.floor(y0-pd));x1=Math.min(W,Math.ceil(x1+pd));y1=Math.min(H,Math.ceil(y1+pd));const w=x1-x0,h=y1-y0;
+  const lay=document.createElement('canvas');lay.width=w;lay.height=h;const lc=lay.getContext('2d');lc.setTransform(a,b,-b,a,tx-x0,ty-y0);lc.imageSmoothingQuality='high';lc.drawImage(io,0,0);
+  const mk=(sc_)=>{const m=document.createElement('canvas');m.width=w;m.height=h;const c=m.getContext('2d');c.fillStyle='#fff';c.beginPath();poly.forEach((p,i)=>{const X=rm[0]+(p[0]-rm[0])*sc_-x0,Y=rm[1]+(p[1]-rm[1])*sc_-y0;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath();c.fill();return c.getImageData(0,0,w,h).data};
+  const full=mk(1),inner=mk(.7),L=lc.getImageData(0,0,w,h),R=cx.getImageData(x0,y0,w,h),ld=L.data,rd=R.data;
+  const Y=(d,i)=>.299*d[i]+.587*d[i+1]+.114*d[i+2];
+  let so=0,sr=0,qo=0,qr=0,n=0,cbO=0,crO=0,cbR=0,crR=0;
+  for(let i=0;i<ld.length;i+=4)if(inner[i]>128){const yo=Y(ld,i),yr=Y(rd,i);so+=yo;sr+=yr;qo+=yo*yo;qr+=yr*yr;n++;cbO+=ld[i+2]-yo;cbR+=rd[i+2]-yr;crO+=ld[i]-yo;crR+=rd[i]-yr}
+  if(n<50)continue;
+  const mo=so/n,mr=sr/n,sdo=Math.sqrt(Math.max(1,qo/n-mo*mo)),sdr=Math.sqrt(Math.max(1,qr/n-mr*mr)),kk=.6*sdr/sdo+.4,tm=mo+(mr-mo)*.85,dB=(cbR-cbO)/n*.85,dR=(crR-crO)/n*.85;
+  const al=new Float32Array(w*h);for(let i=0;i<w*h;i++)al[i]=full[i*4]/255;boxBlur(al,w,h,Math.max(2,Math.round(dr*.12)));
+  for(let i=0;i<w*h;i++){const q=i*4,y=Y(ld,q),cb=ld[q+2]-y+dB,cr=ld[q]-y+dR,yy=(y-mo)*kk+tm,A=al[i];
+   const nr=yy+cr,nb=yy+cb,ng=(yy-.299*nr-.114*nb)/.587;
+   rd[q]=rd[q]*(1-A)+Math.max(0,Math.min(255,nr))*A;rd[q+1]=rd[q+1]*(1-A)+Math.max(0,Math.min(255,ng))*A;rd[q+2]=rd[q+2]*(1-A)+Math.max(0,Math.min(255,nb))*A}
+  cx.putImageData(R,x0,y0)}
+ return cv.toDataURL('image/jpeg',.93)}
+window.__lf=lockFace;
+async function lockAll(orig,urls,hid){
+ const out=[];let miss=false;
+ for(let i=0;i<urls.length;i++){let d=null;try{d=await lockFace(orig,urls[i])}catch(e){console.warn('lock',e)}
+  if(d){out.push(d);if(hid){try{await api('/api/history/'+hid+'/image',{method:'POST',body:JSON.stringify({idx:i+1,data:d})})}catch(e){}}}else{out.push(urls[i]);miss=true}}
+ return{out,miss}}
+/* presets, filigrane, 4K, partage, sauvegarde */
+let PRE=[];
+async function loadPre(){try{PRE=(await api('/api/presets')).items}catch(e){PRE=[]}drawPresets()}
+function drawPresets(){const e=$('presets');if(!e)return;e.textContent='';if(!PRE.length){const p=document.createElement('span');p.style.cssText='color:var(--mute);font-size:14px';p.textContent='Aucun preset enregistré.';e.append(p)}
+ PRE.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=p.name;b.onclick=()=>{Object.assign(st,JSON.parse(JSON.stringify(p.data.st||{})));const tg=p.data.tg||{};for(const k of['keepfit','face','pose','belly','lock'])if(k in tg)$(k).checked=tg[k];st.lock=$('lock').checked;draw();setState('Preset « '+p.name+' » appliqué.',false)};
+  const x=document.createElement('button');x.type='button';x.className='chip';x.textContent='✕';x.setAttribute('aria-label','Supprimer '+p.name);x.onclick=async()=>{if(!confirm('Supprimer le preset « '+p.name+' » ?'))return;try{PRE=(await api('/api/presets',{method:'DELETE',body:JSON.stringify({name:p.name})})).items}catch(e){}drawPresets()};e.append(b,x)})}
+$('psave').onclick=async()=>{const n=$('pname').value.trim();if(!n){$('pname').focus();return}try{PRE=(await api('/api/presets',{method:'POST',body:JSON.stringify({name:n,data:{st:{...st,std:{...st.std,on:false}},tg:{keepfit:$('keepfit').checked,face:$('face').checked,pose:$('pose').checked,belly:$('belly').checked,lock:$('lock').checked}}})})).items;$('pname').value='';drawPresets();setState('Preset « '+n+' » enregistré.',false)}catch(e){setState(e.message,true)}};
+$('lock').onchange=()=>{st.lock=$('lock').checked;try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}};
+async function stampWm(src){const im=await loadImg(await objUrl(src)),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+ x.save();x.translate(c.width/2,c.height/2);x.rotate(-.42);x.font=`700 ${c.width*.06}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(255,255,255,.4)';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=c.width*.006;
+ for(let r=-3;r<=3;r++)x.fillText('Shlomo Assouline · aperçu',r%2?c.width*.18:0,r*c.height*.16);x.restore();return c.toDataURL('image/jpeg',.9)}
+$('fsw').onclick=async()=>{const it=FS.list[FS.i];if(!it.name)return;try{dl(await stampWm(it.src),'apercu-'+it.name)}catch(e){alert('Impossible d\'ajouter le filigrane')}};
+$('fs4').onclick=async()=>{const it=FS.list[FS.i],m=(it.path||it.src||'').match(/\/api\/img\/([0-9a-f-]{36})-(\d)\.jpg/);if(!m)return;
+ if(!me.hf){alert('Connecte Higgsfield pour agrandir en 4K.');return}
+ if(!confirm('Agrandir en 4K ? Environ '+(cfg.upCredits||4)+' crédits Higgsfield.'))return;
+ fsClose();tab('c');setState('Agrandissement 4K en cours…',false,true);
+ try{const j=await api('/api/upscale',{method:'POST',body:JSON.stringify({id:m[1],idx:+m[2]})});const t0=Date.now();
+  for(;;){await sleep(4000);const r=await api('/api/result/'+j.id);if(r.state==='done'){await show(r.images,it.src,'Version 4K',false);setState('Version 4K prête, enregistrée dans la Galerie.');loadGal();break}
+   if(r.state==='error'){setState(r.error,true);break}if(Date.now()-t0>300000){setState('Ça prend trop de temps. Réessaie.',true);break}}}catch(e){setState(e.message,true)}};
+$('bk').onclick=()=>dl('/api/backup','sauvegarde-retouche.tgz');
+function drawShare(){const e=$('gshare');if(!e)return;e.textContent='';if(!gfil.startsWith('c:'))return;const c=gfil.slice(2);
+ const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='Lien à envoyer à '+c;b.onclick=async()=>{try{const r=await api('/api/share',{method:'POST',body:JSON.stringify({client:c})});
+  if(navigator.share){try{await navigator.share({title:'Tes photos',url:r.url});return}catch(x){}}try{await navigator.clipboard.writeText(r.url);setState('Lien copié : '+r.url,false);alert('Lien copié :\n'+r.url)}catch(x){prompt('Copie ce lien :',r.url)}}catch(x){alert(x.message)}};
+ const d=document.createElement('button');d.type='button';d.className='chip';d.style.marginLeft='8px';d.textContent='Désactiver le lien';d.onclick=async()=>{if(!confirm('Le lien de '+c+' ne marchera plus. Continuer ?'))return;try{await api('/api/share',{method:'POST',body:JSON.stringify({client:c,revoke:true})});alert('Lien désactivé')}catch(x){alert(x.message)}};e.append(b,d)}
 /* galerie */
 let GAL=[],gfil='all',gsub='mine',hcur=null;
 const fmtT=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -514,6 +596,7 @@ function drawGal(){
  $('gmine').hidden=gsub!=='mine';$('ghf').hidden=gsub!=='hf';
  const clients=[...new Set(GAL.map(h=>h.client).filter(Boolean))];
  $('gfil').innerHTML=[['all','Toutes'],['fav','★ Favoris'],...clients.map(c=>['c:'+c,c])].map(x=>`<button type="button" class="chip" data-gf="${x[0]}" aria-pressed="${gfil===x[0]}">${x[1].replace(/</g,'&lt;')}</button>`).join('');
+ drawShare();
  const q=$('gq').value.trim().toLowerCase();
  const g=$('hg');g.textContent='';
  const list=GAL.filter(h=>(gfil==='all'||(gfil==='fav'&&h.fav)||gfil==='c:'+h.client)&&(!q||(h.label+' '+h.client).toLowerCase().includes(q)));
@@ -528,7 +611,7 @@ function drawGal(){
   bar.append(f,n);c.append(bar);g.append(c)});
 }
 function openItem(h){const list=[];if(h.thumb)list.push({src:h.thumb,label:'Avant · '+h.label});
- h.images.forEach((u,i)=>list.push({src:u,label:h.label+(h.images.length>1?` · version ${i+1}`:''),name:`retouche-${h.id.slice(0,6)}-${i+1}.jpg`,hid:h.id,hs:h.settings,ho:h.orig}));
+ h.images.forEach((u,i)=>list.push({src:u,path:u,label:h.label+(h.images.length>1?` · version ${i+1}`:''),name:`retouche-${h.id.slice(0,6)}-${i+1}.jpg`,hid:h.id,hs:h.settings,ho:h.orig}));
  if(h.orig&&h.images.length)list.unshift({src:'',label:'Avant / Après',cmp:[h.orig,h.images[0]],hid:h.id});
  fsOpen(list,Math.max(0,list.findIndex(x=>x.name)))}
 async function loadHf(first){
@@ -551,23 +634,23 @@ $('go').addEventListener('click',async()=>{
  if(!mode){setState('Connecte ton compte Higgsfield (section « Compte et consignes ») pour lancer une retouche.',true);return}
  const btn=$('go');btn.disabled=true;$('rg').textContent='';
  setState('Envoi de la photo…',false,true);$('res').scrollIntoView({behavior:'smooth'});
- const n=N[st.n];let okc=0;
+ const n=N[st.n];let okc=0,lockNote='';
  try{
   for(let pi=0;pi<photos.length;pi++){
    const cur=photos[pi],tag=photos.length>1?`Photo ${pi+1} sur ${photos.length}`:'';
    const settings={st:{...st,b:{...st.b},std:{...st.std}},tg:{keepfit:$('keepfit').checked,face:$('face').checked,pose:$('pose').checked,belly:$('belly').checked}};
-   const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:cur,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,label:st.b.only?`${K[st.k].n} · Beauté`:`${K[st.k].n} · ${S.find(x=>x.id===st.s).n}`,thumb:await thumb(cur),settings})});
+   const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:cur,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,engine:st.eng||'seedream',label:st.b.only?`${K[st.k].n} · Beauté`:`${K[st.k].n} · ${S.find(x=>x.id===st.s).n}`,thumb:await thumb(cur),settings})});
    const t0=Date.now();
    for(;;){
     await sleep(4000);
     const r=await api('/api/result/'+j.id);
-    if(r.state==='done'){await show(r.images,cur,tag,pi>0);okc++;break}
+    if(r.state==='done'){let imgs=r.images,note='';if($('lock').checked){setState((tag?tag+' · ':'')+'Verrouillage du visage…',false,true);const L=await lockAll(cur,r.images,j.id);imgs=L.out;if(L.miss)note=' Visage non verrouillé sur certaines images (modèle indisponible ou visages non détectés).'}await show(imgs,cur,tag,pi>0,r.images);okc++;if(note)lockNote=note;break}
     if(r.state==='error'){setState((tag?tag+' : ':'')+r.error,true);break}
     setState(`${tag?tag+' · ':''}La retouche est en cours… ${Math.round((Date.now()-t0)/1000)} s (environ une minute)`,false,true);
     if(Date.now()-t0>300000){setState('Ça prend trop de temps. Réessaie.',true);break}
    }
   }
-  if(okc)setState(`${okc} photo${okc>1?'s':''} terminée${okc>1?'s':''}. Enregistrée${okc>1?'s':''} dans la Galerie. Vérifie le visage avant d'envoyer à la cliente.`);
+  if(okc)setState(`${okc} photo${okc>1?'s':''} terminée${okc>1?'s':''}. Enregistrée${okc>1?'s':''} dans la Galerie. Vérifie le visage avant d'envoyer à la cliente.${lockNote}`);
   loadGal();
  }catch(e){setState(e.message,true);if(e.status===401)await refresh()}
  btn.disabled=false;

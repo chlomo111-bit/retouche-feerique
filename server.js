@@ -18,7 +18,7 @@ const IDRE = /^[0-9a-f-]{36}$/;
 const histList = () => {
   const out = [];
   for (const f of fs.readdirSync(HIST)) if (f.endsWith('.json')) { try { out.push(JSON.parse(fs.readFileSync(path.join(HIST, f), 'utf8'))); } catch {} }
-  return out.sort((a, b) => b.t - a.t).slice(0, 80);
+  return out.sort((a, b) => b.t - a.t).slice(0, 400);
 };
 async function saveJob(id, job) {
   const files = [];
@@ -34,16 +34,39 @@ async function saveJob(id, job) {
   let orig = false;
   if (/^data:image\/jpeg;base64,/.test(job.orig || '')) { fs.writeFileSync(path.join(HIST, `${id}-orig.jpg`), Buffer.from(job.orig.split(',')[1], 'base64')); orig = true; }
   job.orig = '';
-  const meta = { id, t: Date.now(), label: job.label || '', client: '', fav: false, settings: job.settings || null, n: files.length, thumb, orig };
+  const meta = { id, t: Date.now(), label: job.label || '', client: job.client || '', fav: false, engine: job.engine || '', settings: job.settings || null, n: files.length, thumb, orig };
   fs.writeFileSync(path.join(HIST, id + '.json'), JSON.stringify(meta));
   return meta;
 }
+const jload = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); } catch { return d; } };
+const jsave = (f, o) => { const p = path.join(DATA, f); fs.writeFileSync(p + '.tmp', JSON.stringify(o)); fs.renameSync(p + '.tmp', p); };
+/* sauvegarde automatique : une archive par jour, les 5 dernières sont gardées */
+const BK = path.join(DATA, 'backup'); fs.mkdirSync(BK, { recursive: true });
+function backup() {
+  const f = path.join(BK, 'historique-' + new Date().toISOString().slice(0, 10) + '.tgz');
+  if (fs.existsSync(f)) return;
+  require('child_process').execFile('tar', ['czf', f, '-C', DATA, 'history', ...(fs.existsSync(path.join(DATA, 'presets.json')) ? ['presets.json'] : []), ...(fs.existsSync(path.join(DATA, 'shares.json')) ? ['shares.json'] : [])], err => {
+    if (err) { try { fs.unlinkSync(f); } catch {} return console.error('sauvegarde:', err.message); }
+    const all = fs.readdirSync(BK).filter(x => x.endsWith('.tgz')).sort(); for (const x of all.slice(0, -5)) try { fs.unlinkSync(path.join(BK, x)); } catch {}
+  });
+}
+setTimeout(backup, 20e3).unref(); setInterval(backup, 6 * 3600e3).unref();
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sharePage = (client, items) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tes photos</title><style>
+body{margin:0;background:#120d10;color:#f3ece6;font:16px/1.5 system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}p{color:#bdaea6;margin:0 0 20px}
+.w{position:relative;margin:0 0 18px;border-radius:14px;overflow:hidden;background:#000}.w img{display:block;width:100%;height:auto;-webkit-touch-callout:none;user-select:none}
+.w:after{content:"Shlomo Assouline · aperçu";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.38);font-size:clamp(18px,6vw,34px);font-weight:700;transform:rotate(-24deg);text-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}</style></head>
+<body oncontextmenu="return false"><main><h1>${esc(client)}</h1><p>Aperçu de tes photos. Les versions finales sans marque te sont envoyées par Shlomo.</p>${items.map(u => `<div class="w"><img src="${u}" alt="" loading="lazy" draggable="false"></div>`).join('') || '<p>Rien à afficher pour l\'instant.</p>'}</main></body></html>`;
 const imgPaths = m => Array.from({ length: m.n }, (_, i) => `/api/img/${m.id}-${i + 1}.jpg`);
 
 
 const ENDPOINT = 'bytedance/seedream/v5.5/edit';
 const PRICE = 0.0645;           // $ par image (fal.ai, ~2K)
 const HF_CREDITS = 1.5;         // crédits Higgsfield par image (Seedream 5.5, 2K)
+const ENGINES = { seedream: { model: 'seedream_5_5', cr: 1.5, aspect: { '4:5': '3:4', '9:16': '9:16', '2:3': '2:3', auto: 'auto' } },
+  nano: { model: 'nano_banana_pro', cr: 2, aspect: { '4:5': '4:5', '9:16': '9:16', '2:3': '2:3', auto: '4:5' } } };   // nano = « Visage fidèle »
+const UP_CR = 4;                // crédits estimés d'un agrandissement 4K (réservés au plafond du jour)
+const engOf = b => ENGINES[b.engine] || ENGINES.seedream;
 const SIZE = { '4:5': { width: 1792, height: 2240 }, '9:16': { width: 1536, height: 2720 }, '2:3': { width: 1664, height: 2496 } };
 const HF_ASPECT = { '4:5': '3:4', '9:16': '9:16', '2:3': '2:3', auto: 'auto' };
 
@@ -142,17 +165,39 @@ async function tool(ctx, name, args) {
   return txt;
 }
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
-async function hfStart(ctx, b, count) {
+async function hfUpload(ctx, buf) {
   const up = await tool(ctx, 'media_upload', { filename: 'photo.jpg', content_type: 'image/jpeg' });
   const mid = (up.match(UUID) || [])[0];
   const uurl = (up.match(/'(https?:\/\/[^']+)'/) || [])[1];
   if (!mid || !uurl) throw new Error('Envoi de la photo impossible (réponse inattendue de Higgsfield)');
-  const put = await fetch(uurl, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg', 'If-None-Match': '*' }, body: Buffer.from(b.image.split(',')[1], 'base64') });
+  const put = await fetch(uurl, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg', 'If-None-Match': '*' }, body: buf });
   if (!put.ok) throw new Error('Higgsfield a refusé la photo (' + put.status + ')');
   await tool(ctx, 'media_confirm', { type: 'image', media_id: mid });
-  const out = await tool(ctx, 'generate_image', { params: { model: 'seedream_5_5', resolution: '2k', aspect_ratio: HF_ASPECT[b.aspect] || 'auto', count, use_unlim: false, medias: [{ value: mid, role: 'image_references' }], prompt: b.prompt } });
+  return mid;
+}
+async function hfStart(ctx, b, count) {
+  const mid = await hfUpload(ctx, Buffer.from(b.image.split(',')[1], 'base64'));
+  const E = engOf(b);
+  const out = await tool(ctx, 'generate_image', { params: { model: E.model, resolution: '2k', aspect_ratio: E.aspect[b.aspect] || 'auto', count, use_unlim: false, medias: [{ value: mid, role: 'image_references' }], prompt: b.prompt } });
   const ids = [...new Set((out.match(UUID) || []).filter(x => x !== mid))];
   if (!ids.length) throw new Error('Higgsfield n\'a pas lancé la retouche : ' + out.replace(/\s+/g, ' ').slice(0, 220));
+  return ids;
+}
+function jpgSize(buf) {
+  let i = 2;
+  while (i < buf.length) {
+    if (buf[i] !== 0xFF) { i++; continue; }
+    const m = buf[i + 1];
+    if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return { w: 2048, h: 2048 };
+}
+async function hfUpscale(ctx, buf) {
+  const mid = await hfUpload(ctx, buf), d = jpgSize(buf);
+  const out = await tool(ctx, 'upscale_image', { params: { image_id: mid, width: d.w, height: d.h, resolution: '4k' } });
+  const ids = [...new Set((out.match(UUID) || []).filter(x => x !== mid))];
+  if (!ids.length) throw new Error('Higgsfield n\'a pas lancé l\'agrandissement : ' + out.replace(/\s+/g, ' ').slice(0, 220));
   return ids;
 }
 async function hfPoll(ctx, job) {
@@ -210,7 +255,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(__dirname, 'public', 'index.html')));
     }
-    if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { demo: DEMO, price: PRICE, hfCredits: HF_CREDITS, maxDay: MAX_DAY, maxPerOrder: MAX_PER_ORDER });
+    if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { demo: DEMO, price: PRICE, hfCredits: HF_CREDITS, engines: { seedream: ENGINES.seedream.cr, nano: ENGINES.nano.cr }, upCredits: UP_CR, maxDay: MAX_DAY, maxPerOrder: MAX_PER_ORDER });
 
     if (req.method === 'GET' && url.pathname === '/auth/higgsfield') {
       if (!authedS) return redirect(res, '/?hf=mdp');
@@ -234,6 +279,18 @@ const server = http.createServer(async (req, res) => {
         delete vol[id]; saveS();
         return redirect(res, '/?hf=ok', { 'Set-Cookie': `sid=${id}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${p.back.startsWith('https') ? '; Secure' : ''}` });
       } catch { return redirect(res, '/?hf=erreur'); }
+    }
+
+    const sp = url.pathname.match(/^\/s\/([A-Za-z0-9_-]{20,60})(?:\/([0-9a-f-]{36}-\d))?(?:\.jpg)?$/);
+    if (sp && req.method === 'GET') {
+      const sh = jload('shares.json', {}), client = sh[sp[1]];
+      if (!client) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Lien introuvable ou désactivé'); }
+      const mine = histList().filter(m => m.client === client && m.n > 0);
+      if (!sp[2]) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(sharePage(client, mine.flatMap(m => imgPaths(m).map(p => `/s/${sp[1]}/${p.split('/').pop().replace('.jpg', '')}.jpg`)))); }
+      const mid = sp[2].slice(0, 36);
+      if (!mine.some(m => m.id === mid)) return send(res, 404, { error: 'Introuvable' });
+      const f = path.join(HIST, sp[2] + '.jpg'); if (!fs.existsSync(f)) return send(res, 404, { error: 'Introuvable' });
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=3600' }); return res.end(fs.readFileSync(f));
     }
 
     if (!url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Introuvable' });
@@ -273,14 +330,14 @@ const server = http.createServer(async (req, res) => {
       if (!/^data:image\/(jpeg|png);base64,/.test(b.image || '')) return send(res, 400, { error: 'Photo invalide' });
       if (typeof b.prompt !== 'string' || b.prompt.length < 20 || b.prompt.length > 3000) return send(res, 400, { error: 'Commande invalide' });
       const id = crypto.randomUUID();
-      const job = { provider: prov, created: Date.now(), count, label: String(b.label || '').slice(0, 90), thumb: typeof b.thumb === 'string' && b.thumb.length < 400000 ? b.thumb : '', orig: b.image, settings: b.settings && JSON.stringify(b.settings).length < 4000 ? b.settings : null };
+      const job = { provider: prov, created: Date.now(), count, label: String(b.label || '').slice(0, 90), thumb: typeof b.thumb === 'string' && b.thumb.length < 400000 ? b.thumb : '', orig: b.image, settings: b.settings && JSON.stringify(b.settings).length < 4000 ? b.settings : null, engine: b.engine === 'nano' ? 'nano' : 'seedream' };
       if (prov === 'hf') {
-        const cr = count * HF_CREDITS;
+        const cr = count * engOf(b).cr;
         if (!takeHf(cr)) return send(res, 429, { error: `Plafond du jour atteint (${HF_MAX_DAY} crédits Higgsfield). Il se remet à zéro demain.` });
         try { job.ids = await hfStart(ctx, b, count); job.owner = ctx.key; job.cr = cr; }
         catch (e) { refundHf(cr); return send(res, e.status === 401 ? 401 : 502, { error: e.message }); }
         jobs.set(id, job);
-        return send(res, 200, { id, count, credits: +(count * HF_CREDITS).toFixed(1) });
+        return send(res, 200, { id, count, credits: +cr.toFixed(1) });
       }
       if (!take(count)) return send(res, 429, { error: `Limite du jour atteinte (${MAX_DAY} images). Elle se remet à zéro demain.` });
       try {
@@ -327,10 +384,57 @@ const server = http.createServer(async (req, res) => {
       if (typeof b.fav === 'boolean') m.fav = b.fav;
       fs.writeFileSync(mf, JSON.stringify(m)); return send(res, 200, { ok: true });
     }
+    const imu = url.pathname.match(/^\/api\/history\/([0-9a-f-]{36})\/image$/);
+    if (imu && req.method === 'POST') {   // remplace une image par sa version « visage verrouillé » (l'originale IA est gardée en -ia)
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      const b = JSON.parse(await readBody(req)), n = +b.idx, f = path.join(HIST, `${imu[1]}-${n}.jpg`);
+      if (!(n >= 1 && n <= 9) || !fs.existsSync(f) || !/^data:image\/jpeg;base64,/.test(b.data || '')) return send(res, 400, { error: 'Image invalide' });
+      const ia = path.join(HIST, `${imu[1]}-ia${n}.jpg`); if (!fs.existsSync(ia)) fs.copyFileSync(f, ia);
+      fs.writeFileSync(f, Buffer.from(b.data.split(',')[1], 'base64')); return send(res, 200, { ok: true });
+    }
     if (dm && req.method === 'DELETE') {
       if (!passOk) return send(res, 401, { error: 'Non autorisé' });
       for (const f of fs.readdirSync(HIST)) if (f.startsWith(dm[1])) fs.unlinkSync(path.join(HIST, f));
       return send(res, 200, { ok: true });
+    }
+
+    if (url.pathname === '/api/presets') {
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      const P = jload('presets.json', []);
+      if (req.method === 'GET') return send(res, 200, { items: P });
+      const b = JSON.parse(await readBody(req, 2e5));
+      if (req.method === 'POST') {
+        const name = String(b.name || '').trim().slice(0, 40); if (!name || !b.data || JSON.stringify(b.data).length > 8000) return send(res, 400, { error: 'Preset invalide' });
+        const i = P.findIndex(x => x.name === name); const it = { name, data: b.data }; if (i >= 0) P[i] = it; else P.push(it);
+        jsave('presets.json', P.slice(-30)); return send(res, 200, { items: P.slice(-30) });
+      }
+      if (req.method === 'DELETE') { const n = P.filter(x => x.name !== b.name); jsave('presets.json', n); return send(res, 200, { items: n }); }
+    }
+    if (url.pathname === '/api/share' && req.method === 'POST') {
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      const b = JSON.parse(await readBody(req, 1e4)), client = String(b.client || '').trim().slice(0, 60); if (!client) return send(res, 400, { error: 'Nom de cliente manquant' });
+      const sh = jload('shares.json', {}); let tok = Object.keys(sh).find(k => sh[k] === client);
+      if (b.revoke) { if (tok) { delete sh[tok]; jsave('shares.json', sh); } return send(res, 200, { ok: true }); }
+      if (!tok) { tok = b64u(crypto.randomBytes(18)); sh[tok] = client; jsave('shares.json', sh); }
+      return send(res, 200, { url: baseUrl(req) + '/s/' + tok });
+    }
+    if (url.pathname === '/api/backup' && req.method === 'GET') {
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      const all = fs.readdirSync(BK).filter(x => x.endsWith('.tgz')).sort(); if (!all.length) return send(res, 404, { error: 'Pas encore de sauvegarde (la première arrive dans quelques instants)' });
+      res.writeHead(200, { 'Content-Type': 'application/gzip', 'Content-Disposition': 'attachment; filename="' + all.at(-1) + '"', 'Cache-Control': 'no-store' });
+      return res.end(fs.readFileSync(path.join(BK, all.at(-1))));
+    }
+    if (url.pathname === '/api/upscale' && req.method === 'POST') {
+      if (!hfOk) return send(res, 401, { error: 'Connecte-toi d\'abord avec Higgsfield' });
+      const b = JSON.parse(await readBody(req, 1e4)), mm = String(b.id || '').match(IDRE) && jload('history/' + b.id + '.json', null);
+      const f = path.join(HIST, `${b.id}-${+b.idx || 1}.jpg`);
+      if (!mm || !fs.existsSync(f)) return send(res, 404, { error: 'Image introuvable' });
+      if (!takeHf(UP_CR)) return send(res, 429, { error: `Plafond du jour atteint (${HF_MAX_DAY} crédits Higgsfield).` });
+      const job = { provider: 'hf', created: Date.now(), count: 1, label: '4K · ' + (mm.label || 'retouche'), client: mm.client || '', thumb: '', orig: '', settings: null, engine: 'upscale' };
+      try { job.ids = await hfUpscale(ctx, fs.readFileSync(f)); job.owner = ctx.key; job.cr = UP_CR; }
+      catch (e) { refundHf(UP_CR); return send(res, e.status === 401 ? 401 : 502, { error: e.message }); }
+      const id = crypto.randomUUID(); jobs.set(id, job);
+      return send(res, 200, { id, credits: UP_CR });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/hf/library') {

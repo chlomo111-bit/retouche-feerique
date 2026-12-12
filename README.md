@@ -67,3 +67,10 @@ Séance « Save the date » (ou case à cocher section 5) : noms du couple, date
 ## Retouche beauté
 
 Section 5 : lisser la peau (boutons, bleus), améliorer le visage, les cheveux, la tenue, avec intensité léger/naturel/marqué. « Beauté seule » ne touche ni le décor ni la tenue. Le visage garde son identité ; vérifie toujours avec le curseur Avant/Après.
+
+## Nouveautés (décembre 2026)
+- Moteur « Visage fidèle » (Nano Banana Pro) en plus de « Rapide » (Seedream)
+- « Verrouiller le visage » : recolle le vrai visage sur le résultat (MediaPipe, dans le navigateur)
+- Bouton 4K (agrandissement Higgsfield), filigrane au téléchargement
+- Lien privé par cliente (`/s/<jeton>`, aperçu filigrané), désactivable
+- Presets enregistrés, sauvegarde automatique quotidienne (`data/backup`, 5 dernières), bouton « Télécharger la sauvegarde »
