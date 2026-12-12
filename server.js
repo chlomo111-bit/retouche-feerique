@@ -7,6 +7,7 @@ const KEY = process.env.FAL_KEY || '';
 const PASS = process.env.APP_PASSWORD || '';
 const MAX_DAY = +process.env.MAX_IMAGES_PER_DAY || 20;
 const MAX_PER_ORDER = 3;
+const HF_MAX_DAY = +process.env.HF_MAX_CREDITS_DAY || 45;
 const DEMO = !KEY;
 const HF = (process.env.HF_BASE || 'https://mcp.higgsfield.ai').replace(/\/$/, '');
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -30,7 +31,10 @@ async function saveJob(id, job) {
   }
   let thumb = false;
   if (/^data:image\/jpeg;base64,/.test(job.thumb || '')) { fs.writeFileSync(path.join(HIST, `${id}-avant.jpg`), Buffer.from(job.thumb.split(',')[1], 'base64')); thumb = true; }
-  const meta = { id, t: Date.now(), label: job.label || '', n: files.length, thumb };
+  let orig = false;
+  if (/^data:image\/jpeg;base64,/.test(job.orig || '')) { fs.writeFileSync(path.join(HIST, `${id}-orig.jpg`), Buffer.from(job.orig.split(',')[1], 'base64')); orig = true; }
+  job.orig = '';
+  const meta = { id, t: Date.now(), label: job.label || '', client: '', fav: false, settings: job.settings || null, n: files.length, thumb, orig };
   fs.writeFileSync(path.join(HIST, id + '.json'), JSON.stringify(meta));
   return meta;
 }
@@ -53,6 +57,10 @@ const fail = ip => { const f = fails.get(ip) || { n: 0 }; f.n++; f.until = Date.
 let day = '', used = 0;
 const take = n => { const d = new Date().toISOString().slice(0, 10); if (d !== day) { day = d; used = 0; } if (used + n > MAX_DAY) return false; used += n; return true; };
 const refund = n => { used = Math.max(0, used - n); };
+let hfDay = '', hfUsed = 0;
+const takeHf = c => { const d = new Date().toISOString().slice(0, 10); if (d !== hfDay) { hfDay = d; hfUsed = 0; } if (hfUsed + c > HF_MAX_DAY) return false; hfUsed += c; return true; };
+const refundHf = c => { hfUsed = Math.max(0, hfUsed - c); };
+const dynHosts = new Set();
 
 /* ---------- sessions (connexion Higgsfield) ---------- */
 const SF = path.join(DATA, 'sessions.json'), CF = path.join(DATA, 'hf-client.json');
@@ -186,7 +194,7 @@ const readBody = (req, max = 14e6) => new Promise((ok, ko) => {
   req.on('data', c => { n += c.length; if (n > max) { ko(new Error('Photo trop lourde')); req.destroy(); } else a.push(c); });
   req.on('end', () => ok(Buffer.concat(a).toString())); req.on('error', ko);
 });
-const okHost = h => /(^|\.)(fal\.media|fal\.run|fal\.ai|cloudfront\.net)$/.test(h);
+const okHost = h => /(^|\.)(fal\.media|fal\.run|fal\.ai|cloudfront\.net)$/.test(h) || dynHosts.has(h);
 
 const server = http.createServer(async (req, res) => {
   const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
@@ -195,7 +203,8 @@ const server = http.createServer(async (req, res) => {
   try {
     const sid = cookie(req, 'sid');
     const ctx = sid && sessions[sid] ? { key: sid, s: sessions[sid] } : null;
-    const hfOk = !!(ctx && ctx.s.hf);
+    const authedS = !!(ctx && ctx.s.authed && Date.now() - (ctx.s.at || 0) < 30 * 864e5);
+    const hfOk0 = !!(ctx && ctx.s.hf);
 
     if (req.method === 'GET' && url.pathname === '/') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
@@ -204,6 +213,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { demo: DEMO, price: PRICE, hfCredits: HF_CREDITS, maxDay: MAX_DAY, maxPerOrder: MAX_PER_ORDER });
 
     if (req.method === 'GET' && url.pathname === '/auth/higgsfield') {
+      if (!authedS) return redirect(res, '/?hf=mdp');
       const back = baseUrl(req) + '/auth/higgsfield/callback';
       const m = await oauthMeta(), cid = await clientId(back);
       const verifier = b64u(crypto.randomBytes(32)), state = b64u(crypto.randomBytes(16));
@@ -214,12 +224,13 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/auth/higgsfield/callback') {
       const p = pending.get(url.searchParams.get('state')); pending.delete(url.searchParams.get('state'));
+      if (!authedS) return redirect(res, '/?hf=mdp');
       const code = url.searchParams.get('code');
       if (!p || !code) return redirect(res, '/?hf=erreur');
       try {
         const j = await tokenReq({ grant_type: 'authorization_code', code, redirect_uri: p.back, client_id: p.cid, code_verifier: p.verifier });
         const id = sid && sessions[sid] ? sid : b64u(crypto.randomBytes(24));
-        sessions[id] = { ...(sessions[id] || {}), hf: { cid: p.cid, access: j.access_token, refresh: j.refresh_token || '', exp: Date.now() + (j.expires_in || 3600) * 1000 } };
+        sessions[id] = { ...(sessions[id] || {}), authed: true, at: Date.now(), hf: { cid: p.cid, access: j.access_token, refresh: j.refresh_token || '', exp: Date.now() + (j.expires_in || 3600) * 1000 } };
         delete vol[id]; saveS();
         return redirect(res, '/?hf=ok', { 'Set-Cookie': `sid=${id}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${p.back.startsWith('https') ? '; Secure' : ''}` });
       } catch { return redirect(res, '/?hf=erreur'); }
@@ -229,8 +240,10 @@ const server = http.createServer(async (req, res) => {
 
     const hp = req.headers['x-pass'];
     if (hp && blocked(ip)) return send(res, 429, { error: 'Trop d\'essais, réessaie dans une minute.' });
-    const passOk = hp ? okPass(hp) : false;
-    if (hp && !passOk) fail(ip); else if (passOk) fails.delete(ip);
+    const hdrOk = hp ? okPass(hp) : false;
+    if (hp && !hdrOk) fail(ip); else if (hdrOk) fails.delete(ip);
+    const passOk = hdrOk || authedS;
+    const hfOk = passOk && hfOk0;
 
     if (req.method === 'GET' && url.pathname === '/api/me') {
       let hf = null;
@@ -239,24 +252,33 @@ const server = http.createServer(async (req, res) => {
         try { const m = (await tool(ctx, 'balance', {})).match(/Credits:\s*([\d.,]+)/i); if (m) hf.credits = m[1]; }
         catch (e) { if (e.status === 401) { delete ctx.s.hf; saveS(); hf = null; } }
       }
-      return send(res, 200, { pass: passOk, hf });
+      return send(res, 200, { pass: passOk, hf, hfUsed, hfMax: HF_MAX_DAY });
     }
     if (req.method === 'POST' && url.pathname === '/api/hf/logout') { if (ctx) { delete ctx.s.hf; delete vol[ctx.key]; saveS(); } return send(res, 200, { ok: true }); }
-    if (req.method === 'POST' && url.pathname === '/api/login') return passOk ? send(res, 200, { ok: true }) : send(res, 401, { error: 'Mot de passe incorrect' });
+    if (req.method === 'POST' && url.pathname === '/api/login') {
+      if (!hdrOk) return send(res, 401, { error: 'Mot de passe incorrect' });
+      const id = sid && sessions[sid] ? sid : b64u(crypto.randomBytes(24));
+      sessions[id] = { ...(sessions[id] || {}), authed: true, at: Date.now() }; saveS();
+      return send(res, 200, { ok: true }, { 'Set-Cookie': `sid=${id}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${baseUrl(req).startsWith('https') ? '; Secure' : ''}` });
+    }
+    if (req.method === 'POST' && url.pathname === '/api/logout') { if (ctx) { delete ctx.s.authed; delete ctx.s.hf; delete vol[ctx.key]; saveS(); } return send(res, 200, { ok: true }); }
 
     if (req.method === 'POST' && url.pathname === '/api/retouche') {
       const b = JSON.parse(await readBody(req));
       const prov = b.provider === 'hf' ? 'hf' : 'fal';
+      if (!passOk) return send(res, 401, { error: 'Mot de passe requis' });
       if (prov === 'hf' && !hfOk) return send(res, 401, { error: 'Connecte-toi d\'abord avec Higgsfield' });
       if (prov === 'fal' && !passOk) return send(res, 401, { error: 'Mot de passe incorrect' });
       const count = Math.max(1, Math.min(MAX_PER_ORDER, +b.count || 1));
       if (!/^data:image\/(jpeg|png);base64,/.test(b.image || '')) return send(res, 400, { error: 'Photo invalide' });
       if (typeof b.prompt !== 'string' || b.prompt.length < 20 || b.prompt.length > 3000) return send(res, 400, { error: 'Commande invalide' });
       const id = crypto.randomUUID();
-      const job = { provider: prov, created: Date.now(), count, label: String(b.label || '').slice(0, 90), thumb: typeof b.thumb === 'string' && b.thumb.length < 400000 ? b.thumb : '' };
+      const job = { provider: prov, created: Date.now(), count, label: String(b.label || '').slice(0, 90), thumb: typeof b.thumb === 'string' && b.thumb.length < 400000 ? b.thumb : '', orig: b.image, settings: b.settings && JSON.stringify(b.settings).length < 4000 ? b.settings : null };
       if (prov === 'hf') {
-        try { job.ids = await hfStart(ctx, b, count); job.owner = ctx.key; }
-        catch (e) { return send(res, e.status === 401 ? 401 : 502, { error: e.message }); }
+        const cr = count * HF_CREDITS;
+        if (!takeHf(cr)) return send(res, 429, { error: `Plafond du jour atteint (${HF_MAX_DAY} crédits Higgsfield). Il se remet à zéro demain.` });
+        try { job.ids = await hfStart(ctx, b, count); job.owner = ctx.key; job.cr = cr; }
+        catch (e) { refundHf(cr); return send(res, e.status === 401 ? 401 : 502, { error: e.message }); }
         jobs.set(id, job);
         return send(res, 200, { id, count, credits: +(count * HF_CREDITS).toFixed(1) });
       }
@@ -276,7 +298,7 @@ const server = http.createServer(async (req, res) => {
     const m = url.pathname.match(/^\/api\/result\/([0-9a-f-]{36})$/);
     if (req.method === 'GET' && m) {
       const job = jobs.get(m[1]); if (!job) return send(res, 404, { error: 'Commande introuvable (serveur redémarré ?)' });
-      if (job.provider === 'hf' ? !(hfOk && job.owner === ctx.key) : !passOk) return send(res, 401, { error: 'Non autorisé' });
+      if (!passOk || (job.provider === 'hf' && !(hfOk && job.owner === ctx.key))) return send(res, 401, { error: 'Non autorisé' });
       try { await poll(job, ctx); } catch (e) { return send(res, 401, { error: e.message }); }
       if (job.error) return send(res, 200, { state: 'error', error: job.error });
       if (!job.done) return send(res, 200, { state: 'running' });
@@ -285,28 +307,54 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === '/api/history' && req.method === 'GET') {
-      if (!passOk && !hfOk) return send(res, 401, { error: 'Non autorisé' });
-      return send(res, 200, { items: histList().map(m => ({ id: m.id, t: m.t, label: m.label, thumb: m.thumb ? `/api/img/${m.id}-avant.jpg` : '', images: imgPaths(m) })) });
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      return send(res, 200, { items: histList().map(m => ({ id: m.id, t: m.t, label: m.label, client: m.client || '', fav: !!m.fav, settings: m.settings || null, thumb: m.thumb ? `/api/img/${m.id}-avant.jpg` : '', orig: m.orig ? `/api/img/${m.id}-orig.jpg` : '', images: imgPaths(m) })) });
     }
-    const im = url.pathname.match(/^\/api\/img\/([0-9a-f-]{36})-(avant|\d)\.jpg$/);
+    const im = url.pathname.match(/^\/api\/img\/([0-9a-f-]{36})-(avant|orig|\d)\.jpg$/);
     if (im && req.method === 'GET') {
-      if (!passOk && !hfOk) return send(res, 401, { error: 'Non autorisé' });
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
       const f = path.join(HIST, `${im[1]}-${im[2]}.jpg`);
       if (!fs.existsSync(f)) return send(res, 404, { error: 'Introuvable' });
       res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' });
       return res.end(fs.readFileSync(f));
     }
     const dm = url.pathname.match(/^\/api\/history\/([0-9a-f-]{36})$/);
+    if (dm && req.method === 'POST') {
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      const mf = path.join(HIST, dm[1] + '.json'); if (!fs.existsSync(mf)) return send(res, 404, { error: 'Introuvable' });
+      const b = JSON.parse(await readBody(req, 1e5)), m = JSON.parse(fs.readFileSync(mf, 'utf8'));
+      if (typeof b.client === 'string') m.client = b.client.trim().slice(0, 60);
+      if (typeof b.fav === 'boolean') m.fav = b.fav;
+      fs.writeFileSync(mf, JSON.stringify(m)); return send(res, 200, { ok: true });
+    }
     if (dm && req.method === 'DELETE') {
-      if (!passOk && !hfOk) return send(res, 401, { error: 'Non autorisé' });
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
       for (const f of fs.readdirSync(HIST)) if (f.startsWith(dm[1])) fs.unlinkSync(path.join(HIST, f));
       return send(res, 200, { ok: true });
     }
 
+    if (req.method === 'GET' && url.pathname === '/api/hf/library') {
+      if (!hfOk) return send(res, 401, { error: 'Connecte d\'abord Higgsfield' });
+      const cur = url.searchParams.get('cursor');
+      let txt;
+      try { txt = await tool(ctx, 'show_generations', { type: 'image', size: 24, ...(cur ? { cursor: cur } : {}) }); }
+      catch (e) { return send(res, e.status === 401 ? 401 : 502, { error: e.message }); }
+      let j = null; try { j = JSON.parse(txt); } catch { const a = txt.indexOf('{'), z = txt.lastIndexOf('}'); if (a >= 0 && z > a) { try { j = JSON.parse(txt.slice(a, z + 1)); } catch {} } }
+      const urlsOf = (o, key = '', out = []) => { if (typeof o === 'string') { if (/^(https:\/\/|http:\/\/127\.0\.0\.1[:/])/.test(o) && (/url|raw|src|image/i.test(key) || /\.(png|jpe?g|webp)(\?|$)/i.test(o))) out.push(o); } else if (Array.isArray(o)) o.forEach(x => urlsOf(x, key, out)); else if (o && typeof o === 'object') for (const k of Object.keys(o)) urlsOf(o[k], k, out); return out; };
+      const list = j ? (Array.isArray(j) ? j : j.generations || j.items || j.results || j.jobs || []) : [];
+      const items = [];
+      for (const g of list) {
+        const imgs = [...new Set(urlsOf(g.results ?? g.result ?? g))].filter(u => !/thumb|avatar/i.test(u) || true);
+        for (const u of imgs) { try { dynHosts.add(new URL(u).hostname); } catch {} }
+        if (imgs.length) items.push({ id: String(g.id || ''), model: g.model || '', prompt: String(g.params?.prompt || g.prompt || '').slice(0, 200), t: Date.parse(g.created_at || g.createdAt || '') || 0, images: imgs.slice(0, 4) });
+      }
+      return send(res, 200, { items, next: j && (j.next_cursor ?? null) });
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/dl') {
-      if (!passOk && !hfOk) return send(res, 401, { error: 'Non autorisé' });
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
       const u = new URL(url.searchParams.get('u') || '');
-      if (u.protocol !== 'https:' || !okHost(u.hostname)) return send(res, 400, { error: 'Adresse refusée' });
+      if ((u.protocol !== 'https:' && u.hostname !== '127.0.0.1') || !okHost(u.hostname)) return send(res, 400, { error: 'Adresse refusée' });
       const r = await fetch(u);
       if (!r.ok) return send(res, 502, { error: 'Téléchargement impossible' });
       res.writeHead(200, { 'Content-Type': r.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'no-store' });

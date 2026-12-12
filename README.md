@@ -52,3 +52,10 @@ Les sessions sont stockées dans `data/` (ignoré par git).
 
 - Séances : grossesse, couple, famille, portrait. Lieux : féerique, urbain, monuments (Tour Eiffel, Colisée, Big Ben, Taj Mahal, Santorin, Jérusalem, Tel Aviv, Brooklyn), nature. Option « Garder ma tenue d'origine ».
 - Chaque retouche terminée est enregistrée dans `data/history/` (à sauvegarder si besoin). Touche une carte pour l'ouvrir en plein écran, la télécharger ou la supprimer.
+
+## Accès et galerie (version 3)
+
+- Le mot de passe est **obligatoire** pour tout le site ; ensuite « Se connecter avec Higgsfield » est dans la section « Compte et consignes ». Sans mot de passe, personne ne voit l'historique.
+- Plafond de dépense Higgsfield : `HF_MAX_CREDITS_DAY` (défaut 45 crédits/jour).
+- Onglet Galerie : « Mes retouches » (recherche, favoris, nom de la cliente, Refaire, comparaison Avant/Après) et « Higgsfield » (tes images déjà générées dans ton compte, avec bouton Retoucher).
+- Plusieurs photos d'un coup (jusqu'à 12) avec les mêmes réglages.

@@ -34,7 +34,7 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 .demo{background:#ffe9b8;color:#3a2a00;text-align:center;font-size:14px;padding:6px 12px}
 .demo[hidden]{display:none}
 </style>
-<div id="login"><form id="lf"><h1>Retouche féerique</h1><a class="hfb" href="/auth/higgsfield">Se connecter avec Higgsfield</a><p class="or">ou avec le mot de passe</p><input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe"><button class="go" type="submit">Entrer</button><p id="lerr" role="alert"></p></form></div>
+<div id="login"><form id="lf"><h1>Retouche féerique</h1><p class="or">Entre ton mot de passe</p><input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe"><button class="go" type="submit">Entrer</button><p id="lerr" role="alert"></p></form></div>
 <div class="demo" id="demo" hidden>Mode démo : la clé de l'IA n'est pas branchée, la photo revient sans retouche et rien n'est dépensé.</div>
 
 <style>
@@ -56,13 +56,31 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 .swap{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;display:none}
 .has .swap{display:block}
 </style>
+<style>
+#tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line);justify-content:center}
+#tabs .chip{flex:1;max-width:220px;justify-content:center;font-weight:700}
+.gt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.gs{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;margin-bottom:10px}
+.hc .tg{display:block;font-size:12px;color:var(--acc);padding:0 8px 2px}
+.hbar{display:flex;gap:6px;padding:0 6px 6px}
+.hbar button{flex:1;min-height:40px;border:1.5px solid var(--line);background:none;border-radius:99px;cursor:pointer;color:var(--ink);font-size:14px}
+.cmp{position:relative;overflow:hidden;background:#000}
+.cmp img{display:block;width:100%;height:auto}
+.cmp .top{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp input{position:absolute;left:0;right:0;bottom:8px;width:92%;margin:0 4%;accent-color:var(--acc)}
+#pcount{position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;font-size:13px;padding:3px 10px}
+#fsc{width:100%;max-width:560px}
+</style>
+<div id="tabs"><button type="button" class="chip" data-tab="c" aria-pressed="true">Créer</button><button type="button" class="chip" data-tab="g" aria-pressed="false">Galerie</button></div>
+<div id="tc">
 <header class="hero">
  <div class="wrap">
   <h1>Retouche féerique</h1>
   <p>Choisis la photo de grossesse avant retouche, puis l'univers : la future maman devient l'héroïne d'un conte.</p>
   <div class="stage">
    <label class="drop" id="drop">
-    <input type="file" id="file" accept="image/*">
+    <input type="file" id="file" accept="image/*" multiple>
+    <span id="pcount" hidden></span>
     <span id="dropTxt"><b>Choisir la photo</b>Photo avant retouche, depuis ta galerie</span>
     <img id="prev" alt="" hidden>
     <button class="swap" type="button" id="swap">Changer</button>
@@ -95,12 +113,12 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 </section>
 <style>
 .h3{margin:10px 0 8px;font-size:16px;font-weight:700}
-#hist .hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
-#hist .hc{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:0;cursor:pointer;color:var(--ink);text-align:left}
-#hist .hc img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
-#hist .hc span{display:block;font-size:12px;padding:6px 8px;line-height:1.3}
-#hist .hc b{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;font-size:12px;padding:2px 8px}
-#hist .hx{margin-top:8px;min-height:44px;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:0 14px;cursor:pointer}
+#tg .hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+#tg .hc{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);padding:0;cursor:pointer;color:var(--ink);text-align:left}
+#tg .hc img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+#tg .hc span{display:block;font-size:12px;padding:6px 8px;line-height:1.3}
+#tg .hc b{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;font-size:12px;padding:2px 8px}
+#tg .hx{margin-top:8px;min-height:44px;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:0 14px;cursor:pointer}
 #fs{position:fixed;inset:0;z-index:50;background:#08060a;display:none;flex-direction:column}
 #fs.on{display:flex}
 #fs .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;color:#fff}
@@ -112,18 +130,7 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 #fs.z img{max-width:none;max-height:none;width:220%}
 #fs .nav{display:flex;justify-content:center;gap:10px;padding:10px;color:#fff;font-size:14px;align-items:center}
 </style>
-<section id="hist" hidden>
- <div class="wrap">
-  <h2>Historique</h2>
-  <p style="margin:0 0 10px;color:var(--mute);font-size:14px">Tes retouches sont enregistrées sur le site. Touche une carte pour l'ouvrir en grand.</p>
-  <div class="hg" id="hg"></div>
- </div>
-</section>
-<div id="fs" role="dialog" aria-label="Photo en plein écran">
- <div class="bar"><span id="fsl"></span><span style="display:flex;gap:8px"><button type="button" class="dl" id="fsd">Télécharger</button><button type="button" id="fsz">Zoom</button><button type="button" id="fsdel" style="display:none">Supprimer</button><button type="button" id="fsx" aria-label="Fermer">✕</button></span></div>
- <div class="stage" id="fst"><img id="fsi" alt=""></div>
- <div class="nav"><button type="button" id="fsp" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">‹</button><span id="fsn"></span><button type="button" id="fsnx" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">›</button></div>
-</div>
+
 
 <style>
 .styles{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
@@ -196,6 +203,28 @@ section{padding:22px 0;border-top:1px solid var(--line)}
  </div>
 </div>
 
+</div>
+<section id="tg" hidden>
+ <div class="wrap">
+  <h2>Galerie</h2>
+  <div class="gt" id="gsub"></div>
+  <div id="gmine">
+   <input class="gs" id="gq" type="search" placeholder="Chercher (cliente, séance, lieu)…">
+   <div class="gt" id="gfil"></div>
+   <div class="hg" id="hg"></div>
+  </div>
+  <div id="ghf" hidden>
+   <div class="hg" id="hh"></div>
+   <p id="hmsg" style="color:var(--mute);font-size:14px"></p>
+   <button type="button" class="chip" id="hmore" hidden>Charger plus</button>
+  </div>
+ </div>
+</section>
+<div id="fs" role="dialog" aria-label="Photo en plein écran">
+ <div class="bar"><span id="fsl"></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="dl" id="fsd">Télécharger</button><button type="button" id="fsr" style="display:none">Refaire</button><button type="button" id="fsu" style="display:none">Retoucher</button><button type="button" id="fsz">Zoom</button><button type="button" id="fsdel" style="display:none">Supprimer</button><button type="button" id="fsx" aria-label="Fermer">✕</button></span></div>
+ <div class="stage" id="fst"><img id="fsi" alt=""><div id="fsc" hidden></div></div>
+ <div class="nav"><button type="button" id="fsp" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">‹</button><span id="fsn"></span><button type="button" id="fsnx" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">›</button></div>
+</div>
 <script>
 {
 const S=[
@@ -246,7 +275,7 @@ const N=[1,2,3];
 let st={k:0,cat:'fee',s:'foret',c:7,f:0,t:2,l:0,r:0,m:[0],n:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem('feerie2')||'{}'))}catch(e){}
 const $=id=>document.getElementById(id);
-let PASS='';try{PASS=localStorage.getItem('feerieP')||''}catch(e){}
+let PASS='';try{localStorage.removeItem('feerieP')}catch(e){}
 let cfg={price:.0645,hfCredits:1.5},me={pass:false,hf:null},mode='';try{mode=localStorage.getItem('feerieM')||''}catch(e){}
 
 const art=(s,w)=>{const [a,b,c,d]=s.c;let r='';for(let i=0;i<26;i++){const x=(i*37+s.id.length*13)%100,y=(i*53+7)%70,z=1+(i%4);r+=`<circle cx="${x}" cy="${y}" r="${z*.45}" fill="${d}" opacity="${.35+(i%3)*.2}"/>`}
@@ -263,7 +292,7 @@ function draw(){
  $('belly').closest('label').hidden=!K[st.k].belly;
  chips('light',L,'l',x=>x[0]);chips('format',R,'r',x=>`${x[0]} · ${x[2]}`);chips('magic',M,'m',x=>x[0],true);
  chips('count',N.map(n=>[n+(n>1?' versions':' version')]),'n',x=>x[0]);
- $('sum').innerHTML=`<b>${K[st.k].n} · ${s.n}</b><br>${N[st.n]} image${N[st.n]>1?'s':''} · ≈ ${price(N[st.n])}`;
+ const np=Math.max(1,photos.length),tot=N[st.n]*np;$('sum').innerHTML=`<b>${K[st.k].n} · ${s.n}</b><br>${np>1?np+' photos × ':''}${N[st.n]} image${N[st.n]>1?'s':''} · ≈ ${price(tot)}`;
  drawAcct();
  try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}
 }
@@ -278,34 +307,40 @@ document.addEventListener('click',ev=>{
 /* connexion */
 const api=async(p,o={})=>{const r=await fetch(p,{...o,headers:{...(PASS?{'x-pass':PASS}:{}),'Content-Type':'application/json'}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||('Erreur '+r.status)),{status:r.status});return j};
 const showLogin=m=>{$('login').hidden=false;$('lerr').textContent=m||''};
-const pickMode=()=>{if(mode==='hf'&&!me.hf)mode='';if(mode==='fal'&&!me.pass)mode='';if(!mode)mode=me.hf?'hf':me.pass?'fal':'';try{localStorage.setItem('feerieM',mode)}catch(e){}};
+const pickMode=()=>{if(mode==='hf'&&!me.hf)mode='';if(mode==='fal'&&(cfg.demo||!me.pass))mode='';if(!mode)mode=me.hf?'hf':(!cfg.demo&&me.pass?'fal':'');try{localStorage.setItem('feerieM',mode)}catch(e){}};
+let galInit=false;
 async function refresh(){
  try{me=await api('/api/me')}catch(e){me={pass:false,hf:null}}
- pickMode();$('login').hidden=!!mode;if(mode)loadHist();$('demo').hidden=!(cfg.demo&&mode==='fal');draw();
+ pickMode();$('login').hidden=!!me.pass;$('demo').hidden=!(cfg.demo&&mode==='fal');draw();
+ if(me.pass&&!galInit){galInit=true;loadGal()}
+ if(!me.pass)galInit=false;
 }
 function drawAcct(){
- const a=[];if(me.hf)a.push(['hf',`Higgsfield${me.hf.credits?' · '+me.hf.credits+' crédits':''}`]);if(me.pass)a.push(['fal','fal.ai (clé du serveur)']);
+ const a=[];if(me.hf)a.push(['hf',`Higgsfield${me.hf.credits?' · '+me.hf.credits+' crédits':''}`]);if(me.pass&&!cfg.demo)a.push(['fal','fal.ai (clé du serveur)']);
  $('acct').innerHTML=a.map(x=>`<button type="button" class="chip" data-m="${x[0]}" aria-pressed="${mode===x[0]}">${x[1]}</button>`).join('');
  const i=$('acctInfo');i.textContent='';
- if(me.hf){const b=document.createElement('button');b.type='button';b.className='chip';b.id='hfout';b.textContent='Déconnecter Higgsfield';i.append(b)}
+ if(me.hf){const u=document.createElement('p');u.style.margin='0 0 8px';u.textContent=`Plafond du jour : ${me.hfUsed||0} / ${me.hfMax||'?'} crédits utilisés depuis ce site.`;i.append(u);const b=document.createElement('button');b.type='button';b.className='chip';b.id='hfout';b.textContent='Déconnecter Higgsfield';i.append(b)}
  else{const l=document.createElement('a');l.href='/auth/higgsfield';l.className='acl';l.textContent='Connecter mon compte Higgsfield (pour utiliser mes crédits)';i.append(l)}
+ const o=document.createElement('button');o.type='button';o.className='chip';o.id='siteout';o.style.marginLeft='8px';o.textContent='Se déconnecter du site';i.append(o);
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;try{localStorage.setItem('feerieM',mode)}catch(x){}$('demo').hidden=!(cfg.demo&&mode==='fal');draw();return}
+ if(e.target.id==='siteout'){try{await api('/api/logout',{method:'POST',body:'{}'})}catch(x){}mode='';PASS='';await refresh();return}
  if(e.target.id==='hfout'){try{await api('/api/hf/logout',{method:'POST',body:'{}'})}catch(x){}mode='';await refresh()}
 });
-$('lf').addEventListener('submit',async e=>{e.preventDefault();PASS=$('pw').value;try{await api('/api/login',{method:'POST',body:'{}'});try{localStorage.setItem('feerieP',PASS)}catch(x){}mode='fal';await refresh()}catch(x){showLogin(x.message)}});
+$('lf').addEventListener('submit',async e=>{e.preventDefault();PASS=$('pw').value;try{await api('/api/login',{method:'POST',body:'{}'});PASS='';$('pw').value='';try{localStorage.removeItem('feerieP')}catch(x){}await refresh()}catch(x){PASS='';showLogin(x.message)}});
 (async()=>{
  try{cfg=await (await fetch('/api/config')).json()}catch(e){}
- if(new URLSearchParams(location.search).get('hf')==='erreur')showLogin('La connexion Higgsfield a échoué, réessaie.');
+ if(new URLSearchParams(location.search).get('hf')==='erreur')setTimeout(()=>setState('La connexion Higgsfield a échoué, réessaie.',true),600);
  if(location.search)history.replaceState(null,'','/');
  await refresh();
 })();
 
 /* photo */
-let photo='';
+let photo='',photos=[];
 const loadPhoto=f=>new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,2048/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.9))};img.onerror=()=>ko(new Error('Photo illisible'));img.src=u});
-$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{photo=await loadPhoto(f);$('prev').src=photo;$('prev').hidden=false;$('dropTxt').hidden=true;$('drop').classList.add('has')}catch(x){setState(x.message,true)}});
+function setPhotos(list){photos=list;photo=list[0]||'';$('prev').src=photo;$('prev').hidden=!photo;$('dropTxt').hidden=!!photo;$('drop').classList.toggle('has',!!photo);$('pcount').hidden=list.length<2;$('pcount').textContent=list.length+' photos';draw()}
+$('file').addEventListener('change',async e=>{const fs_=[...e.target.files].slice(0,12);if(!fs_.length)return;try{setPhotos(await Promise.all(fs_.map(loadPhoto)))}catch(x){setState(x.message,true)}});
 $('swap').addEventListener('click',e=>{e.preventDefault();$('file').click()});
 
 /* commande */
@@ -324,61 +359,109 @@ function setState(t,err,spin){const e=$('state');e.className=err?'err':'';e.text
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const blob=async u=>{if(u.startsWith('data:'))return await (await fetch(u)).blob();const r=await fetch(u.startsWith('/api/')?u:'/api/dl?u='+encodeURIComponent(u),{headers:PASS?{'x-pass':PASS}:{}});if(!r.ok)throw 0;return await r.blob()};
 const dl=async(u,name)=>{try{const b=await blob(u),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove()}catch(e){window.open(u,'_blank')}};
-const thumb=()=>new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,480/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.onerror=()=>ok('');i.src=photo});
+const thumb=src=>new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,480/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.onerror=()=>ok('');i.src=src});
 const cache=new Map();
 const objUrl=async u=>{if(u.startsWith('data:'))return u;if(!cache.has(u))cache.set(u,URL.createObjectURL(await blob(u)));return cache.get(u)};
+const cmpEl=(a,b)=>{const d=document.createElement('div');d.className='cmp';const i1=document.createElement('img'),i2=document.createElement('img'),r=document.createElement('input');i2.className='top';i1.alt='Après';i2.alt='Avant';r.type='range';r.min=0;r.max=100;r.value=50;r.setAttribute('aria-label','Comparer avant et après');
+ const cl=()=>{i2.style.clipPath=`inset(0 ${100-r.value}% 0 0)`};r.oninput=cl;cl();objUrl(b).then(u=>i1.src=u);objUrl(a).then(u=>i2.src=u);d.append(i1,i2,r);return d};
 /* plein écran */
 let FS={list:[],i:0};
-async function fsShow(){const it=FS.list[FS.i];$('fsl').textContent=it.label;$('fsn').textContent=`${FS.i+1} / ${FS.list.length}`;$('fsp').style.visibility=$('fsnx').style.visibility=FS.list.length>1?'visible':'hidden';$('fsd').style.display=it.name?'':'none';$('fsdel').style.display=it.hid?'':'none';$('fsi').src='';try{$('fsi').src=await objUrl(it.src)}catch(e){$('fsi').alt='Image indisponible'}}
+async function fsShow(){const it=FS.list[FS.i];$('fsl').textContent=it.label;$('fsn').textContent=`${FS.i+1} / ${FS.list.length}`;$('fsp').style.visibility=$('fsnx').style.visibility=FS.list.length>1?'visible':'hidden';
+ $('fsd').style.display=it.name?'':'none';$('fsdel').style.display=it.hid?'':'none';$('fsr').style.display=it.hs?'':'none';$('fsu').style.display=it.name?'':'none';
+ $('fsc').hidden=!it.cmp;$('fsi').hidden=!!it.cmp;
+ if(it.cmp){$('fsc').textContent='';$('fsc').append(cmpEl(it.cmp[0],it.cmp[1]));return}
+ $('fsi').src='';try{$('fsi').src=await objUrl(it.src)}catch(e){$('fsi').alt='Image indisponible'}}
 function fsOpen(list,i){FS={list,i};$('fs').classList.remove('z');$('fs').classList.add('on');document.body.style.overflow='hidden';fsShow()}
 const fsClose=()=>{$('fs').classList.remove('on');document.body.style.overflow=''};
 $('fsx').onclick=fsClose;$('fsz').onclick=()=>$('fs').classList.toggle('z');
 $('fsp').onclick=()=>{FS.i=(FS.i+FS.list.length-1)%FS.list.length;$('fs').classList.remove('z');fsShow()};
 $('fsnx').onclick=()=>{FS.i=(FS.i+1)%FS.list.length;$('fs').classList.remove('z');fsShow()};
-$('fsdel').onclick=async()=>{const it=FS.list[FS.i];if(!it.hid||!confirm('Supprimer cette retouche ?'))return;try{await api('/api/history/'+it.hid,{method:'DELETE'})}catch(e){}fsClose();loadHist()};
 $('fsd').onclick=()=>{const it=FS.list[FS.i];if(it.name)dl(it.src,it.name)};
 $('fsi').onclick=()=>$('fs').classList.toggle('z');
-document.addEventListener('keydown',e=>{if(!$('fs').classList.contains('on'))return;if(e.key==='Escape')fsClose();if(e.key==='ArrowLeft')$('fsnx').click();if(e.key==='ArrowRight')$('fsp').click()});
-function show(urls){
- const g=$('rg');g.textContent='';
- const all=[{src:photo,label:'Avant'},...urls.map((u,i)=>({src:u,label:urls.length>1?`Version ${i+1}`:'Après',name:`retouche-feerique-${i+1}.jpg`}))];
+$('fsdel').onclick=async()=>{const it=FS.list[FS.i];if(!it.hid||!confirm('Supprimer cette retouche ?'))return;try{await api('/api/history/'+it.hid,{method:'DELETE'})}catch(e){}fsClose();loadGal()};
+const tab=t=>{$('tc').hidden=t!=='c';$('tg').hidden=t!=='g';document.querySelectorAll('#tabs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));window.scrollTo({top:0})};
+document.querySelectorAll('#tabs .chip').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);if(b.dataset.tab==='g')loadGal()});
+$('fsu').onclick=async()=>{const it=FS.list[FS.i];try{setPhotos([await loadPhoto(await blob(it.src))]);fsClose();tab('c');setState('Photo chargée : choisis le décor puis crée la retouche.',false)}catch(e){alert('Impossible de charger cette image')}};
+$('fsr').onclick=async()=>{const it=FS.list[FS.i];if(!it.hs)return;try{Object.assign(st,it.hs.st||{});for(const k of['keepfit','face','pose','belly'])if(k in (it.hs.tg||{}))$(k).checked=it.hs.tg[k];if(it.ho)setPhotos([await loadPhoto(await blob(it.ho))]);else draw();fsClose();tab('c');setState('Réglages repris. Change ce que tu veux puis relance.',false)}catch(e){alert('Impossible de reprendre cette retouche')}};
+document.addEventListener('keydown',e=>{if(!$('fs').classList.contains('on'))return;if(e.key==='Escape')fsClose();if(e.key==='ArrowLeft')$('fsp').click();if(e.key==='ArrowRight')$('fsnx').click()});
+function show(urls,before,label,append){
+ const g=$('rg');if(!append)g.textContent='';
+ if(label){const h=document.createElement('p');h.style.cssText='grid-column:1/-1;margin:6px 0 0;font-weight:700';h.textContent=label;g.append(h)}
+ const all=[{src:before,label:'Avant'},...urls.map((u,i)=>({src:u,label:urls.length>1?`Version ${i+1}`:'Après',name:`retouche-feerique-${i+1}.jpg`}))];
  all.forEach((it,idx)=>{const f=document.createElement('figure'),im=document.createElement('img');im.alt=it.label;im.style.cursor='zoom-in';im.onclick=()=>fsOpen(all,idx);objUrl(it.src).then(u=>im.src=u).catch(()=>{im.alt='Image indisponible'});
   const c=document.createElement('figcaption'),sp=document.createElement('span');sp.textContent=it.label;c.append(sp);
   const o=document.createElement('button');o.type='button';o.textContent='Plein écran';o.onclick=()=>fsOpen(all,idx);c.append(o);
-  if(it.name){const b=document.createElement('button');b.type='button';b.className='main';b.textContent='Télécharger';b.onclick=()=>dl(it.src,it.name);c.append(b)}
+  if(it.name){const b=document.createElement('button');b.type='button';b.className='main';b.textContent='Télécharger';b.onclick=()=>dl(it.src,it.name);c.append(b);const k=document.createElement('button');k.type='button';k.textContent='Comparer';k.onclick=()=>fsOpen([{src:'',label:'Avant / Après',cmp:[before,it.src]},...all],0);c.append(k)}
   f.append(im,c);g.append(f)});
 }
-/* historique */
-async function loadHist(){
- let items=[];try{items=(await api('/api/history')).items}catch(e){}
- $('hist').hidden=!items.length;const g=$('hg');g.textContent='';
- items.forEach(h=>{const c=document.createElement('button');c.type='button';c.className='hc';const im=document.createElement('img');im.alt='';objUrl(h.images[0]).then(u=>im.src=u).catch(()=>{});
-  const sp=document.createElement('span');sp.textContent=`${h.label} · ${new Date(h.t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} ${new Date(h.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}`;
-  c.append(im,sp);if(h.images.length>1){const b=document.createElement('b');b.textContent='×'+h.images.length;c.append(b)}
-  c.onclick=()=>{const list=[];if(h.thumb)list.push({src:h.thumb,label:'Avant · '+h.label});h.images.forEach((u,i)=>list.push({src:u,label:h.label+(h.images.length>1?` · version ${i+1}`:''),name:`retouche-${h.id.slice(0,6)}-${i+1}.jpg`,hid:h.id}));fsOpen(list,h.thumb?1:0)};
-  g.append(c)});
- if(items.length){const d=document.createElement('p');d.style.gridColumn='1/-1';d.style.margin='4px 0 0';d.style.fontSize='13px';d.style.color='var(--mute)';d.textContent='Pour supprimer une retouche : ouvre-la puis touche « Supprimer ».';g.append(d)}
- window.__hist=items;
+/* galerie */
+let GAL=[],gfil='all',gsub='mine',hcur=null;
+const fmtT=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+async function loadGal(){
+ try{GAL=(await api('/api/history')).items}catch(e){GAL=[]}
+ drawGal();if(gsub==='hf'&&!$('hh').children.length)loadHf(true);
 }
+function drawGal(){
+ $('gsub').innerHTML=[['mine','Mes retouches ('+GAL.length+')'],['hf','Higgsfield']].map(x=>`<button type="button" class="chip" data-gs="${x[0]}" aria-pressed="${gsub===x[0]}">${x[1]}</button>`).join('');
+ $('gmine').hidden=gsub!=='mine';$('ghf').hidden=gsub!=='hf';
+ const clients=[...new Set(GAL.map(h=>h.client).filter(Boolean))];
+ $('gfil').innerHTML=[['all','Toutes'],['fav','★ Favoris'],...clients.map(c=>['c:'+c,c])].map(x=>`<button type="button" class="chip" data-gf="${x[0]}" aria-pressed="${gfil===x[0]}">${x[1].replace(/</g,'&lt;')}</button>`).join('');
+ const q=$('gq').value.trim().toLowerCase();
+ const g=$('hg');g.textContent='';
+ const list=GAL.filter(h=>(gfil==='all'||(gfil==='fav'&&h.fav)||gfil==='c:'+h.client)&&(!q||(h.label+' '+h.client).toLowerCase().includes(q)));
+ if(!list.length){const p=document.createElement('p');p.style.cssText='grid-column:1/-1;color:var(--mute)';p.textContent=GAL.length?'Aucun résultat.':'Aucune retouche pour l\'instant. Elles apparaissent ici automatiquement.';g.append(p)}
+ list.forEach(h=>{const c=document.createElement('div');c.className='hc';const im=document.createElement('img');im.alt='';im.onclick=()=>openItem(h);objUrl(h.images[0]).then(u=>im.src=u).catch(()=>{});
+  const sp=document.createElement('span');sp.textContent=`${h.label} · ${fmtT(h.t)}`;sp.onclick=()=>openItem(h);c.append(im);
+  if(h.client){const t=document.createElement('em');t.className='tg';t.textContent=h.client;c.append(t)}
+  c.append(sp);if(h.images.length>1){const b=document.createElement('b');b.textContent='×'+h.images.length;c.append(b)}
+  const bar=document.createElement('div');bar.className='hbar';
+  const f=document.createElement('button');f.type='button';f.textContent=h.fav?'★':'☆';f.setAttribute('aria-label','Favori');f.onclick=async()=>{h.fav=!h.fav;try{await api('/api/history/'+h.id,{method:'POST',body:JSON.stringify({fav:h.fav})})}catch(e){}drawGal()};
+  const n=document.createElement('button');n.type='button';n.textContent=h.client?'Cliente ✎':'+ Cliente';n.onclick=async()=>{const v=prompt('Nom de la cliente ?',h.client||'');if(v===null)return;h.client=v.trim();try{await api('/api/history/'+h.id,{method:'POST',body:JSON.stringify({client:h.client})})}catch(e){}drawGal()};
+  bar.append(f,n);c.append(bar);g.append(c)});
+}
+function openItem(h){const list=[];if(h.thumb)list.push({src:h.thumb,label:'Avant · '+h.label});
+ h.images.forEach((u,i)=>list.push({src:u,label:h.label+(h.images.length>1?` · version ${i+1}`:''),name:`retouche-${h.id.slice(0,6)}-${i+1}.jpg`,hid:h.id,hs:h.settings,ho:h.orig}));
+ if(h.orig&&h.images.length)list.unshift({src:'',label:'Avant / Après',cmp:[h.orig,h.images[0]],hid:h.id});
+ fsOpen(list,Math.max(0,list.findIndex(x=>x.name)))}
+async function loadHf(first){
+ if(!me.hf){$('hh').textContent='';$('hmsg').innerHTML='Connecte ton compte Higgsfield dans l\'onglet Créer (section Compte) pour voir tes images.';$('hmore').hidden=true;return}
+ if(first){$('hh').textContent='';hcur=null}
+ $('hmsg').textContent='Chargement…';
+ try{const r=await api('/api/hf/library'+(hcur?'?cursor='+encodeURIComponent(hcur):''));hcur=r.next;
+  $('hmsg').textContent=r.items.length||$('hh').children.length?'Touche une image pour l\'ouvrir. « Retoucher » l\'envoie dans Créer.':'Aucune image trouvée dans ton compte.';
+  r.items.forEach(h=>{const c=document.createElement('div');c.className='hc';const im=document.createElement('img');im.alt='';im.loading='lazy';objUrl(h.images[0]).then(u=>im.src=u).catch(()=>{});
+   const sp=document.createElement('span');sp.textContent=(h.prompt||h.model||'Image').slice(0,60);c.append(im,sp);
+   c.onclick=()=>fsOpen(h.images.map((u,i)=>({src:u,label:(h.model||'Higgsfield')+(h.images.length>1?` · ${i+1}`:''),name:`higgsfield-${(h.id||'img').slice(0,8)}-${i+1}.jpg`})),0);$('hh').append(c)});
+  $('hmore').hidden=!hcur;
+ }catch(e){$('hmsg').textContent=e.message}
+}
+$('hmore').onclick=()=>loadHf(false);
+$('gq').oninput=drawGal;
+document.addEventListener('click',e=>{const a=e.target.closest('[data-gs],[data-gf]');if(!a)return;if(a.dataset.gs){gsub=a.dataset.gs;drawGal();if(gsub==='hf')loadHf(true)}else{gfil=a.dataset.gf;drawGal()}});
 $('go').addEventListener('click',async()=>{
- if(!photo){setState('Choisis d\'abord la photo avant retouche.',true);window.scrollTo({top:0,behavior:'smooth'});return}
+ if(!photos.length){setState('Choisis d\'abord la photo avant retouche.',true);window.scrollTo({top:0,behavior:'smooth'});return}
+ if(!mode){setState('Connecte ton compte Higgsfield (section « Compte et consignes ») pour lancer une retouche.',true);return}
  const btn=$('go');btn.disabled=true;$('rg').textContent='';
  setState('Envoi de la photo…',false,true);$('res').scrollIntoView({behavior:'smooth'});
+ const n=N[st.n];let okc=0;
  try{
-  const n=N[st.n];
-  const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:photo,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,label:`${K[st.k].n} · ${S.find(x=>x.id===st.s).n}`,thumb:await thumb()})});
-  const t0=Date.now();
-  for(;;){
-   await sleep(4000);
-   const r=await api('/api/result/'+j.id);
-   if(r.state==='done'){show(r.images);setState(`Terminée en ${Math.round((Date.now()-t0)/1000)} secondes. Enregistrée dans l'historique. Vérifie le visage avant d'envoyer à la cliente.`);loadHist();
-    try{const h=JSON.parse(localStorage.getItem('feerieH')||'[]');h.unshift({n:S.find(x=>x.id===st.s).n,d:Date.now()});localStorage.setItem('feerieH',JSON.stringify(h.slice(0,20)))}catch(e){}
-    break}
-   if(r.state==='error'){setState(r.error,true);break}
-   setState(`La retouche est en cours… ${Math.round((Date.now()-t0)/1000)} s (environ une minute)`,false,true);
-   if(Date.now()-t0>300000){setState('Ça prend trop de temps. Réessaie.',true);break}
+  for(let pi=0;pi<photos.length;pi++){
+   const cur=photos[pi],tag=photos.length>1?`Photo ${pi+1} sur ${photos.length}`:'';
+   const settings={st:{...st},tg:{keepfit:$('keepfit').checked,face:$('face').checked,pose:$('pose').checked,belly:$('belly').checked}};
+   const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:cur,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,label:`${K[st.k].n} · ${S.find(x=>x.id===st.s).n}`,thumb:await thumb(cur),settings})});
+   const t0=Date.now();
+   for(;;){
+    await sleep(4000);
+    const r=await api('/api/result/'+j.id);
+    if(r.state==='done'){show(r.images,cur,tag,pi>0);okc++;break}
+    if(r.state==='error'){setState((tag?tag+' : ':'')+r.error,true);break}
+    setState(`${tag?tag+' · ':''}La retouche est en cours… ${Math.round((Date.now()-t0)/1000)} s (environ une minute)`,false,true);
+    if(Date.now()-t0>300000){setState('Ça prend trop de temps. Réessaie.',true);break}
+   }
   }
- }catch(e){if(e.status===401){mode='';await refresh();if(!mode)showLogin('Reconnecte-toi')}setState(e.message,true)}
+  if(okc)setState(`${okc} photo${okc>1?'s':''} terminée${okc>1?'s':''}. Enregistrée${okc>1?'s':''} dans la Galerie. Vérifie le visage avant d'envoyer à la cliente.`);
+  loadGal();
+ }catch(e){setState(e.message,true);if(e.status===401)await refresh()}
  btn.disabled=false;
 });
 draw();
