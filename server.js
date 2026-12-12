@@ -12,6 +12,30 @@ const HF = (process.env.HF_BASE || 'https://mcp.higgsfield.ai').replace(/\/$/, '
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 if (!PASS) { console.error('APP_PASSWORD manquant (voir .env.example)'); process.exit(1); }
 fs.mkdirSync(DATA, { recursive: true });
+const HIST = path.join(DATA, 'history'); fs.mkdirSync(HIST, { recursive: true });
+const IDRE = /^[0-9a-f-]{36}$/;
+const histList = () => {
+  const out = [];
+  for (const f of fs.readdirSync(HIST)) if (f.endsWith('.json')) { try { out.push(JSON.parse(fs.readFileSync(path.join(HIST, f), 'utf8'))); } catch {} }
+  return out.sort((a, b) => b.t - a.t).slice(0, 80);
+};
+async function saveJob(id, job) {
+  const files = [];
+  for (let i = 0; i < job.urls.length; i++) {
+    const u = new URL(job.urls[i]);
+    if (u.protocol !== 'https:' && u.hostname !== '127.0.0.1') throw new Error('url');
+    const r = await fetch(u); if (!r.ok) throw new Error('dl ' + r.status);
+    fs.writeFileSync(path.join(HIST, `${id}-${i + 1}.jpg`), Buffer.from(await r.arrayBuffer()));
+    files.push(i + 1);
+  }
+  let thumb = false;
+  if (/^data:image\/jpeg;base64,/.test(job.thumb || '')) { fs.writeFileSync(path.join(HIST, `${id}-avant.jpg`), Buffer.from(job.thumb.split(',')[1], 'base64')); thumb = true; }
+  const meta = { id, t: Date.now(), label: job.label || '', n: files.length, thumb };
+  fs.writeFileSync(path.join(HIST, id + '.json'), JSON.stringify(meta));
+  return meta;
+}
+const imgPaths = m => Array.from({ length: m.n }, (_, i) => `/api/img/${m.id}-${i + 1}.jpg`);
+
 
 const ENDPOINT = 'bytedance/seedream/v5.5/edit';
 const PRICE = 0.0645;           // $ par image (fal.ai, ~2K)
@@ -229,7 +253,7 @@ const server = http.createServer(async (req, res) => {
       if (!/^data:image\/(jpeg|png);base64,/.test(b.image || '')) return send(res, 400, { error: 'Photo invalide' });
       if (typeof b.prompt !== 'string' || b.prompt.length < 20 || b.prompt.length > 3000) return send(res, 400, { error: 'Commande invalide' });
       const id = crypto.randomUUID();
-      const job = { provider: prov, created: Date.now(), count };
+      const job = { provider: prov, created: Date.now(), count, label: String(b.label || '').slice(0, 90), thumb: typeof b.thumb === 'string' && b.thumb.length < 400000 ? b.thumb : '' };
       if (prov === 'hf') {
         try { job.ids = await hfStart(ctx, b, count); job.owner = ctx.key; }
         catch (e) { return send(res, e.status === 401 ? 401 : 502, { error: e.message }); }
@@ -255,7 +279,28 @@ const server = http.createServer(async (req, res) => {
       if (job.provider === 'hf' ? !(hfOk && job.owner === ctx.key) : !passOk) return send(res, 401, { error: 'Non autorisé' });
       try { await poll(job, ctx); } catch (e) { return send(res, 401, { error: e.message }); }
       if (job.error) return send(res, 200, { state: 'error', error: job.error });
-      return send(res, 200, job.done ? { state: 'done', images: job.urls } : { state: 'running' });
+      if (!job.done) return send(res, 200, { state: 'running' });
+      if (!job.meta) { try { job.meta = await saveJob(m[1], job); } catch (e) { console.error('historique:', e.message); } }
+      return send(res, 200, { state: 'done', images: job.meta ? imgPaths(job.meta) : job.urls, saved: !!job.meta });
+    }
+
+    if (url.pathname === '/api/history' && req.method === 'GET') {
+      if (!passOk && !hfOk) return send(res, 401, { error: 'Non autorisé' });
+      return send(res, 200, { items: histList().map(m => ({ id: m.id, t: m.t, label: m.label, thumb: m.thumb ? `/api/img/${m.id}-avant.jpg` : '', images: imgPaths(m) })) });
+    }
+    const im = url.pathname.match(/^\/api\/img\/([0-9a-f-]{36})-(avant|\d)\.jpg$/);
+    if (im && req.method === 'GET') {
+      if (!passOk && !hfOk) return send(res, 401, { error: 'Non autorisé' });
+      const f = path.join(HIST, `${im[1]}-${im[2]}.jpg`);
+      if (!fs.existsSync(f)) return send(res, 404, { error: 'Introuvable' });
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' });
+      return res.end(fs.readFileSync(f));
+    }
+    const dm = url.pathname.match(/^\/api\/history\/([0-9a-f-]{36})$/);
+    if (dm && req.method === 'DELETE') {
+      if (!passOk && !hfOk) return send(res, 401, { error: 'Non autorisé' });
+      for (const f of fs.readdirSync(HIST)) if (f.startsWith(dm[1])) fs.unlinkSync(path.join(HIST, f));
+      return send(res, 200, { ok: true });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/dl') {

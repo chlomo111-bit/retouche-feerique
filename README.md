@@ -47,3 +47,8 @@ Sur l'écran d'accueil, le bouton « Se connecter avec Higgsfield » ouvre la pa
 
 Test sans dépenser : `node test/mock-higgsfield.js` puis `HF_BASE=http://127.0.0.1:3188 APP_PASSWORD=test node server.js`.
 Les sessions sont stockées dans `data/` (ignoré par git).
+
+## Séances, lieux, historique
+
+- Séances : grossesse, couple, famille, portrait. Lieux : féerique, urbain, monuments (Tour Eiffel, Colisée, Big Ben, Taj Mahal, Santorin, Jérusalem, Tel Aviv, Brooklyn), nature. Option « Garder ma tenue d'origine ».
+- Chaque retouche terminée est enregistrée dans `data/history/` (à sauvegarder si besoin). Touche une carte pour l'ouvrir en plein écran, la télécharger ou la supprimer.
