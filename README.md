@@ -59,3 +59,7 @@ Les sessions sont stockées dans `data/` (ignoré par git).
 - Plafond de dépense Higgsfield : `HF_MAX_CREDITS_DAY` (défaut 45 crédits/jour).
 - Onglet Galerie : « Mes retouches » (recherche, favoris, nom de la cliente, Refaire, comparaison Avant/Après) et « Higgsfield » (tes images déjà générées dans ton compte, avec bouton Retoucher).
 - Plusieurs photos d'un coup (jusqu'à 12) avec les mêmes réglages.
+
+## Save the date
+
+Séance « Save the date » (ou case à cocher section 5) : noms du couple, date (calendrier ou texte libre), lieu, langue de la date, écriture (Élégant/Romantique/Moderne), couleur, position. Le texte est dessiné par le site (pas par l'IA) sur chaque résultat ; « Sans texte » donne la version brute. Le bouton « Save the date » du plein écran l'ajoute aussi à une ancienne retouche.

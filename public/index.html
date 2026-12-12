@@ -6,7 +6,7 @@
 <title>Retouche féerique</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700&family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:ital,wght@1,500&family=Montserrat:wght@300;500&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6efe9,#0c2226);--card:light-dark(#fff,#13333a);--ink:light-dark(#14262a,#f3ece6);--mute:light-dark(#5d6c6e,#a9bcbc);--line:light-dark(#e3d6cc,#24474e);--deep:#0c2226;--acc:#ff8a6b}
 *{box-sizing:border-box;min-width:0}
@@ -196,6 +196,30 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 .go{min-height:48px;border:0;border-radius:99px;background:var(--acc);color:#1b0f0b;font-weight:700;padding:0 22px;cursor:pointer;font-size:16px}
 .go:disabled{opacity:.5;cursor:default}
 </style>
+<style>
+.std .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+@media(max-width:520px){.std .row{grid-template-columns:1fr}}
+.std input[type=text],.std input[type=date]{width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;color:var(--ink)}
+.std label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+#stp{display:block;width:100%;max-width:360px;border-radius:14px;border:1px solid var(--line);margin-top:10px;background:#0c2226}
+</style>
+<section class="std" id="stdsec">
+ <div class="wrap">
+  <h2>5. Save the date</h2>
+  <label class="sw"><span>Ajouter l'écriture Save the date<small>Les noms et la date sont écrits sur la photo finale, en belle écriture</small></span><input type="checkbox" id="std"></label>
+  <div id="stdf" hidden>
+   <div class="row"><div><label class="f" for="stn">Noms du couple</label><input type="text" id="stn" placeholder="Sarah &amp; David" autocomplete="off"></div>
+   <div><label class="f" for="std_d">Date</label><input type="date" id="std_d"></div></div>
+   <div class="row"><div><label class="f" for="stl">Lieu (facultatif)</label><input type="text" id="stl" placeholder="Tel Aviv" autocomplete="off"></div>
+   <div><label class="f" for="stt">Ou date en toutes lettres (facultatif)</label><input type="text" id="stt" placeholder="Samedi 12 juin 2027" autocomplete="off"></div></div>
+   <h3 class="h3">Langue de la date</h3><div class="chips" id="stlang"></div>
+   <h3 class="h3">Écriture</h3><div class="chips" id="stfont"></div>
+   <h3 class="h3">Couleur</h3><div class="chips" id="stcol"></div>
+   <h3 class="h3">Position</h3><div class="chips" id="stpos"></div>
+   <canvas id="stp" width="360" height="450" aria-label="Aperçu du texte"></canvas>
+  </div>
+ </div>
+</section>
 <div class="bar">
  <div class="wrap">
   <div class="sum" id="sum"></div>
@@ -221,7 +245,7 @@ section{padding:22px 0;border-top:1px solid var(--line)}
  </div>
 </section>
 <div id="fs" role="dialog" aria-label="Photo en plein écran">
- <div class="bar"><span id="fsl"></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="dl" id="fsd">Télécharger</button><button type="button" id="fsr" style="display:none">Refaire</button><button type="button" id="fsu" style="display:none">Retoucher</button><button type="button" id="fsz">Zoom</button><button type="button" id="fsdel" style="display:none">Supprimer</button><button type="button" id="fsx" aria-label="Fermer">✕</button></span></div>
+ <div class="bar"><span id="fsl"></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="dl" id="fsd">Télécharger</button><button type="button" id="fss" style="display:none">Save the date</button><button type="button" id="fsr" style="display:none">Refaire</button><button type="button" id="fsu" style="display:none">Retoucher</button><button type="button" id="fsz">Zoom</button><button type="button" id="fsdel" style="display:none">Supprimer</button><button type="button" id="fsx" aria-label="Fermer">✕</button></span></div>
  <div class="stage" id="fst"><img id="fsi" alt=""><div id="fsc" hidden></div></div>
  <div class="nav"><button type="button" id="fsp" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">‹</button><span id="fsn"></span><button type="button" id="fsnx" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">›</button></div>
 </div>
@@ -241,6 +265,7 @@ const K=[
  {n:'Grossesse',who:'a pregnant woman',outfit:g=>g,train:true,belly:true,intro:'Fine-art maternity photo'},
  {n:'Couple',who:'a couple',outfit:g=>`an elegant long ${g.replace(/^a /,'')} for her and a tailored suit in matching tones for him`,train:true,intro:'Fine-art couple photo'},
  {n:'Famille',who:'a family',outfit:g=>`coordinated elegant family outfits in ${g.replace(/^an? .* made of /,'').replace(/^a /,'')}`,train:false,intro:'Fine-art family portrait'},
+ {n:'Save the date',who:'a couple',outfit:g=>`an elegant long ${g.replace(/^a /,'')} for her and a tailored suit in matching tones for him`,train:true,std:true,intro:'Romantic save-the-date couple photo'},
  {n:'Portrait / mode',who:'a person',outfit:g=>`a stylish editorial fashion outfit, ${g.replace(/^a /,'')}`,train:false,intro:'High-end editorial fashion portrait'}
 ];
 const CAT=[['fee','Féerique'],['urbain','Urbain et ville'],['monu','Monuments'],['nat','Nature']];
@@ -272,7 +297,7 @@ const L=[['Heure dorée','warm golden hour light'],['Nuit magique','magical nigh
 const R=[['4:5','4:5','Post Instagram'],['9:16','9:16','Story / Reel'],['2:3','2:3','Tirage photo'],['Original','auto','Comme la photo']];
 const M=[['Poussière d\'or','floating golden sparkles'],['Pétales qui volent','petals flying in the air'],['Lucioles','glowing fireflies'],['Bokeh','soft bokeh lights'],['Voile au vent','fabric flowing in the wind']];
 const N=[1,2,3];
-let st={k:0,cat:'fee',s:'foret',c:7,f:0,t:2,l:0,r:0,m:[0],n:0};
+let st={k:0,cat:'fee',s:'foret',c:7,f:0,t:2,l:0,r:0,m:[0],n:0,std:{on:false,names:'',date:'',loc:'',txt:'',lang:0,font:0,col:0,pos:2}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('feerie2')||'{}'))}catch(e){}
 const $=id=>document.getElementById(id);
 let PASS='';try{localStorage.removeItem('feerieP')}catch(e){}
@@ -294,13 +319,14 @@ function draw(){
  chips('count',N.map(n=>[n+(n>1?' versions':' version')]),'n',x=>x[0]);
  const np=Math.max(1,photos.length),tot=N[st.n]*np;$('sum').innerHTML=`<b>${K[st.k].n} · ${s.n}</b><br>${np>1?np+' photos × ':''}${N[st.n]} image${N[st.n]>1?'s':''} · ≈ ${price(tot)}`;
  drawAcct();
+ if(typeof drawStd==='function')drawStd();
  try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}
 }
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-s],[data-k],[data-cat]');if(!b)return;
  if(b.dataset.cat){st.cat=b.dataset.cat;if(!S.find(x=>x.id===st.s&&x.cat===st.cat))st.s=S.find(x=>x.cat===st.cat).id}
  else if(b.dataset.s)st.s=b.dataset.s;
- else{const k=b.dataset.k,i=+b.dataset.i;if(k==='m'){st.m=st.m.includes(i)?st.m.filter(x=>x!==i):[...st.m,i]}else st[k]=i}
+ else{const k=b.dataset.k,i=+b.dataset.i;if(k==='k'&&K[i].std)st.std.on=true;if(k==='m'){st.m=st.m.includes(i)?st.m.filter(x=>x!==i):[...st.m,i]}else st[k]=i}
  draw();
 });
 
@@ -353,7 +379,7 @@ function prompt_(){
  const keep=[$('face').checked?'keep the faces, skin tones, hair and identity of every person exactly identical to the original photo':'',$('pose').checked?'keep the same poses and body positions':'',k.belly&&$('belly').checked?'beautifully highlight her pregnant belly':''].filter(Boolean).join('; ');
  const what=keepFit?'only the background (keep all clothing exactly as in the original)':'only the outfit and the background';
  const outfit=keepFit?'':` Outfit: ${k.outfit(gown)}${k.train?', with '+T[st.t][1]:''}.`;
- return `${s.cat==='fee'?k.intro.replace('Fine-art','Fine-art fairytale'):k.intro+' on location'}. Edit this photo of ${k.who}: replace ${what}.${outfit} Scene: ${s.s}. People stay in the foreground, sharp, with correct scale, and lighting, perspective and shadows matching the new scene. ${L[st.l][1]}. Magical details: ${fx||'none'}. ${keep}. Photorealistic, high-end editorial retouching, natural skin, no extra limbs, no text.`;
+ return `${s.cat==='fee'?k.intro.replace('Fine-art','Fine-art fairytale'):k.intro+' on location'}. Edit this photo of ${k.who}: replace ${what}.${outfit} Scene: ${s.s}. People stay in the foreground, sharp, with correct scale, and lighting, perspective and shadows matching the new scene. ${L[st.l][1]}. Magical details: ${fx||'none'}.${st.std&&st.std.on?` Compose the shot with calm, uncluttered space in the ${['top','middle','bottom'][st.std.pos]} area of the frame, no text anywhere in the image.`:''} ${keep}. Photorealistic, high-end editorial retouching, natural skin, no extra limbs, no text.`;
 }
 function setState(t,err,spin){const e=$('state');e.className=err?'err':'';e.textContent='';if(spin){const i=document.createElement('i');i.className='spin';e.append(i)}e.append(t);$('res').classList.add('on')}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -362,12 +388,68 @@ const dl=async(u,name)=>{try{const b=await blob(u),a=document.createElement('a')
 const thumb=src=>new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,480/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.onerror=()=>ok('');i.src=src});
 const cache=new Map();
 const objUrl=async u=>{if(u.startsWith('data:'))return u;if(!cache.has(u))cache.set(u,URL.createObjectURL(await blob(u)));return cache.get(u)};
+/* Save the date : le texte est dessiné par le site (jamais par l'IA), donc toujours net et sans faute */
+const SL=[['Français','fr-FR'],['עברית','he-IL'],['English','en-US']];
+const SF=[['Élégant','script'],['Romantique','serif'],['Moderne','sans']];
+const SC=[['Blanc','#ffffff'],['Or','#e9c982'],['Rose doré','#f2c1b0'],['Noir','#1a1a1a']];
+const SP=[['Haut','top'],['Centre','mid'],['Bas','bot']];
+const heb=t=>/[\u0590-\u05FF]/.test(t||'');
+const stOn=()=>st.std&&st.std.on&&(st.std.names||'').trim();
+function dateLine(d){if(d.txt&&d.txt.trim())return d.txt.trim();if(!d.date)return '';const x=new Date(d.date+'T12:00:00'),L=SL[d.lang][1];let t=x.toLocaleDateString(L,{day:'numeric',month:'long',year:'numeric'});return L==='he-IL'?t:t.toUpperCase()}
+async function loadFonts(){try{await Promise.all(['64px "Great Vibes"','24px "Cormorant Garamond"','64px "Playfair Display"','24px "Montserrat"','40px "Frank Ruhl Libre"'].map(f=>document.fonts.load(f,'Aa')))}catch(e){}}
+function paintStd(ctx,W,H,d){
+ const names=(d.names||'').trim(),date=dateLine(d),loc=(d.loc||'').trim(),col=SC[d.col][1],dark=d.col===3;
+ const hn=heb(names),hd=heb(date)||heb(loc);
+ const fam=hn?'"Frank Ruhl Libre",serif':[ '"Great Vibes","Snell Roundhand",cursive','"Playfair Display",Georgia,serif','"Montserrat",system-ui,sans-serif'][d.font];
+ const nameW=hn?'700':(d.font===2?'500':'400'),nameStyle=d.font===1&&!hn?'italic ':'';
+ const small=`500 ${W*.03}px "Cormorant Garamond","Montserrat",serif`;
+ const lines=[];
+ lines.push({t:'SAVE THE DATE',f:small,s:W*.03,sp:.42,k:'a'});
+ lines.push({t:names,f:`${nameStyle}${nameW} ${W*(d.font===0&&!hn?.15:.1)}px ${fam}`,s:W*(d.font===0&&!hn?.15:.1),sp:d.font===2&&!hn?.12:0,k:'n',up:d.font===2&&!hn});
+ if(date)lines.push({t:date,f:`500 ${W*.047}px "Cormorant Garamond","Frank Ruhl Libre",serif`,s:W*.047,sp:hd?0:.22,k:'d'});
+ if(loc)lines.push({t:loc,f:`500 ${W*.03}px "Cormorant Garamond","Frank Ruhl Libre",serif`,s:W*.03,sp:heb(loc)?0:.3,k:'l'});
+ const gap=W*.022;let total=0;
+ lines.forEach(l=>{ctx.font=l.f;ctx.letterSpacing='0px';let t=l.up?l.t.toUpperCase():l.t,w=ctx.measureText(t).width+(l.sp&&!heb(t)?t.length*l.sp*l.s:0);const max=W*.86;l.k2=w>max?max/w:1;l.h=l.s*(l.k==='n'?1.15:1.0)*l.k2;total+=l.h+gap});
+ total-=gap;
+ const pad=H*.07;let y=d.pos===0?pad:d.pos===1?(H-total)/2:H-pad-total;
+ const sc=ctx.createLinearGradient(0,d.pos===0?0:H,0,d.pos===0?H*.5:H*.45);
+ const rgb=dark?'255,255,255':'0,0,0';
+ if(d.pos===1){ctx.fillStyle=`rgba(${rgb},${dark?.28:.32})`;ctx.fillRect(0,y-W*.05,W,total+W*.1)}
+ else{sc.addColorStop(0,`rgba(${rgb},${dark?.55:.6})`);sc.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=sc;ctx.fillRect(0,d.pos===0?0:H*.45,W,d.pos===0?H*.5:H*.55)}
+ ctx.fillStyle=col;ctx.textBaseline='top';ctx.textAlign='left';
+ ctx.shadowColor=dark?'rgba(255,255,255,.4)':'rgba(0,0,0,.35)';ctx.shadowBlur=W*.012;
+ lines.forEach(l=>{
+  const t=l.up?l.t.toUpperCase():l.t,size=l.s*l.k2;ctx.font=l.f.replace(/[\d.]+px/,size+'px');
+  const rtl=heb(t);ctx.direction=rtl?'rtl':'ltr';
+  let w;
+  if(l.sp&&!rtl){const ch=[...t],sp=l.sp*size;w=ch.reduce((a,c)=>a+ctx.measureText(c).width+sp,-sp);let x=(W-w)/2;ctx.direction='ltr';ch.forEach(c=>{ctx.fillText(c,x,y);x+=ctx.measureText(c).width+sp})}
+  else{ctx.textAlign='center';ctx.fillText(t,W/2,y);ctx.textAlign='left'}
+  y+=l.h+gap;
+ });
+ ctx.shadowBlur=0;ctx.direction='ltr';
+}
+const loadImg=u=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('img'));i.src=u});
+async function composeStd(src,d){await loadFonts();const im=await loadImg(await objUrl(src)),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);paintStd(x,c.width,c.height,d||st.std);return c.toDataURL('image/jpeg',.93)}
+async function drawStdPrev(){const c=$('stp');if(!c)return;await loadFonts();const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ let ok=false;if(photo){try{const im=await loadImg(photo),k=Math.max(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*k)/2,(c.height-im.height*k)/2,im.width*k,im.height*k);ok=true}catch(e){}}
+ if(!ok){const g=x.createLinearGradient(0,0,c.width,c.height);g.addColorStop(0,'#2c5c5f');g.addColorStop(1,'#0c2226');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
+ paintStd(x,c.width,c.height,{...st.std,names:st.std.names||'Sarah & David',date:st.std.date||(st.std.txt?'':'2027-06-12')})}
+function drawStd(){
+ const d=st.std;$('std').checked=!!d.on;$('stdf').hidden=!d.on;
+ const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v||''};set('stn',d.names);set('std_d',d.date);set('stl',d.loc);set('stt',d.txt);
+ const ch=(id,list,key)=>{$(id).innerHTML=list.map((x,i)=>`<button type="button" class="chip" data-sk="${key}" data-i="${i}" aria-pressed="${d[key]===i}">${x[0]}${key==='col'?`<i class="dot" style="background:${x[1]}"></i>`:''}</button>`).join('')};
+ ch('stlang',SL,'lang');ch('stfont',SF,'font');ch('stcol',SC,'col');ch('stpos',SP,'pos');
+ if(d.on)drawStdPrev();
+}
+$('std').onchange=()=>{st.std.on=$('std').checked;draw()};
+[['stn','names'],['std_d','date'],['stl','loc'],['stt','txt']].forEach(([id,k])=>$(id).addEventListener('input',()=>{st.std[k]=$(id).value;try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}drawStdPrev()}));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;st.std[b.dataset.sk]=+b.dataset.i;draw()});
 const cmpEl=(a,b)=>{const d=document.createElement('div');d.className='cmp';const i1=document.createElement('img'),i2=document.createElement('img'),r=document.createElement('input');i2.className='top';i1.alt='Après';i2.alt='Avant';r.type='range';r.min=0;r.max=100;r.value=50;r.setAttribute('aria-label','Comparer avant et après');
  const cl=()=>{i2.style.clipPath=`inset(0 ${100-r.value}% 0 0)`};r.oninput=cl;cl();objUrl(b).then(u=>i1.src=u);objUrl(a).then(u=>i2.src=u);d.append(i1,i2,r);return d};
 /* plein écran */
 let FS={list:[],i:0};
 async function fsShow(){const it=FS.list[FS.i];$('fsl').textContent=it.label;$('fsn').textContent=`${FS.i+1} / ${FS.list.length}`;$('fsp').style.visibility=$('fsnx').style.visibility=FS.list.length>1?'visible':'hidden';
- $('fsd').style.display=it.name?'':'none';$('fsdel').style.display=it.hid?'':'none';$('fsr').style.display=it.hs?'':'none';$('fsu').style.display=it.name?'':'none';
+ $('fsd').style.display=it.name?'':'none';$('fsdel').style.display=it.hid?'':'none';$('fsr').style.display=it.hs?'':'none';$('fsu').style.display=it.name?'':'none';$('fss').style.display=it.name?'':'none';
  $('fsc').hidden=!it.cmp;$('fsi').hidden=!!it.cmp;
  if(it.cmp){$('fsc').textContent='';$('fsc').append(cmpEl(it.cmp[0],it.cmp[1]));return}
  $('fsi').src='';try{$('fsi').src=await objUrl(it.src)}catch(e){$('fsi').alt='Image indisponible'}}
@@ -381,17 +463,20 @@ $('fsi').onclick=()=>$('fs').classList.toggle('z');
 $('fsdel').onclick=async()=>{const it=FS.list[FS.i];if(!it.hid||!confirm('Supprimer cette retouche ?'))return;try{await api('/api/history/'+it.hid,{method:'DELETE'})}catch(e){}fsClose();loadGal()};
 const tab=t=>{$('tc').hidden=t!=='c';$('tg').hidden=t!=='g';document.querySelectorAll('#tabs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));window.scrollTo({top:0})};
 document.querySelectorAll('#tabs .chip').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);if(b.dataset.tab==='g')loadGal()});
+$('fss').onclick=async()=>{const it=FS.list[FS.i];if(!it.name)return;if(!(st.std.names||'').trim()){alert('Écris d\'abord les noms du couple dans la section 5 (Save the date).');return}
+ try{const c=await composeStd(it.raw||it.src);FS.list[FS.i]={...it,raw:it.raw||it.src,src:c,label:it.label.replace(/ · Save the date$/,'')+' · Save the date',name:'save-the-date-'+(it.name||'img').replace(/^.*?-/,'')};fsShow()}catch(e){alert('Impossible d\'ajouter le texte')}};
 $('fsu').onclick=async()=>{const it=FS.list[FS.i];try{setPhotos([await loadPhoto(await blob(it.src))]);fsClose();tab('c');setState('Photo chargée : choisis le décor puis crée la retouche.',false)}catch(e){alert('Impossible de charger cette image')}};
 $('fsr').onclick=async()=>{const it=FS.list[FS.i];if(!it.hs)return;try{Object.assign(st,it.hs.st||{});for(const k of['keepfit','face','pose','belly'])if(k in (it.hs.tg||{}))$(k).checked=it.hs.tg[k];if(it.ho)setPhotos([await loadPhoto(await blob(it.ho))]);else draw();fsClose();tab('c');setState('Réglages repris. Change ce que tu veux puis relance.',false)}catch(e){alert('Impossible de reprendre cette retouche')}};
 document.addEventListener('keydown',e=>{if(!$('fs').classList.contains('on'))return;if(e.key==='Escape')fsClose();if(e.key==='ArrowLeft')$('fsp').click();if(e.key==='ArrowRight')$('fsnx').click()});
-function show(urls,before,label,append){
+async function show(urls,before,label,append){
  const g=$('rg');if(!append)g.textContent='';
+ let comp=urls.map(()=>null);if(stOn()){try{comp=await Promise.all(urls.map(u=>composeStd(u)))}catch(e){comp=urls.map(()=>null)}}
  if(label){const h=document.createElement('p');h.style.cssText='grid-column:1/-1;margin:6px 0 0;font-weight:700';h.textContent=label;g.append(h)}
- const all=[{src:before,label:'Avant'},...urls.map((u,i)=>({src:u,label:urls.length>1?`Version ${i+1}`:'Après',name:`retouche-feerique-${i+1}.jpg`}))];
+ const all=[{src:before,label:'Avant'},...urls.map((u,i)=>({src:comp[i]||u,raw:u,label:(urls.length>1?`Version ${i+1}`:'Après')+(comp[i]?' · Save the date':''),name:comp[i]?`save-the-date-${i+1}.jpg`:`retouche-feerique-${i+1}.jpg`}))];
  all.forEach((it,idx)=>{const f=document.createElement('figure'),im=document.createElement('img');im.alt=it.label;im.style.cursor='zoom-in';im.onclick=()=>fsOpen(all,idx);objUrl(it.src).then(u=>im.src=u).catch(()=>{im.alt='Image indisponible'});
   const c=document.createElement('figcaption'),sp=document.createElement('span');sp.textContent=it.label;c.append(sp);
   const o=document.createElement('button');o.type='button';o.textContent='Plein écran';o.onclick=()=>fsOpen(all,idx);c.append(o);
-  if(it.name){const b=document.createElement('button');b.type='button';b.className='main';b.textContent='Télécharger';b.onclick=()=>dl(it.src,it.name);c.append(b);const k=document.createElement('button');k.type='button';k.textContent='Comparer';k.onclick=()=>fsOpen([{src:'',label:'Avant / Après',cmp:[before,it.src]},...all],0);c.append(k)}
+  if(it.name){const b=document.createElement('button');b.type='button';b.className='main';b.textContent='Télécharger';b.onclick=()=>dl(it.src,it.name);c.append(b);if(it.raw){const r=document.createElement('button');r.type='button';r.textContent='Sans texte';r.onclick=()=>dl(it.raw,`retouche-sans-texte-${idx}.jpg`);c.append(r)}const k=document.createElement('button');k.type='button';k.textContent='Comparer';k.onclick=()=>fsOpen([{src:'',label:'Avant / Après',cmp:[before,it.raw||it.src]},...all],0);c.append(k)}
   f.append(im,c);g.append(f)});
 }
 /* galerie */
@@ -453,7 +538,7 @@ $('go').addEventListener('click',async()=>{
    for(;;){
     await sleep(4000);
     const r=await api('/api/result/'+j.id);
-    if(r.state==='done'){show(r.images,cur,tag,pi>0);okc++;break}
+    if(r.state==='done'){await show(r.images,cur,tag,pi>0);okc++;break}
     if(r.state==='error'){setState((tag?tag+' : ':'')+r.error,true);break}
     setState(`${tag?tag+' · ':''}La retouche est en cours… ${Math.round((Date.now()-t0)/1000)} s (environ une minute)`,false,true);
     if(Date.now()-t0>300000){setState('Ça prend trop de temps. Réessaie.',true);break}
