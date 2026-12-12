@@ -28,11 +28,13 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 #lf{width:min(100%,360px);display:grid;gap:12px}
 #lf h1{font-size:40px}
 #lf input{height:48px;border-radius:12px;border:1.5px solid #5f8f8f;background:#0a1b1e;color:#fff;padding:0 14px;font-size:16px}
+.hfb{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:99px;background:#fff;color:#0c2226;font-weight:700;text-decoration:none}
+.or{margin:2px 0 0;text-align:center;color:#a9bcbc;font-size:14px}
 #lerr{margin:0;min-height:1.4em;color:#ffb4a4;font-size:14px}
 .demo{background:#ffe9b8;color:#3a2a00;text-align:center;font-size:14px;padding:6px 12px}
 .demo[hidden]{display:none}
 </style>
-<div id="login"><form id="lf"><h1>Retouche féerique</h1><input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe"><button class="go" type="submit">Entrer</button><p id="lerr" role="alert"></p></form></div>
+<div id="login"><form id="lf"><h1>Retouche féerique</h1><a class="hfb" href="/auth/higgsfield">Se connecter avec Higgsfield</a><p class="or">ou avec le mot de passe</p><input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe"><button class="go" type="submit">Entrer</button><p id="lerr" role="alert"></p></form></div>
 <div class="demo" id="demo" hidden>Mode démo : la clé de l'IA n'est pas branchée, la photo revient sans retouche et rien n'est dépensé.</div>
 
 <style>
@@ -114,6 +116,7 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 .chip{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:15px}
 .chip[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
 .dot{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.acl{color:var(--ink);font-size:14px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 0;border-bottom:1px solid var(--line)}
 .sw small{display:block;color:var(--mute);font-size:13px}
 .sw input{width:24px;height:24px;accent-color:var(--acc)}
@@ -133,7 +136,9 @@ section{padding:22px 0;border-top:1px solid var(--line)}
    <h3 style="margin-top:14px">Effets magiques</h3><div class="chips" id="magic"></div>
   </div>
   <div class="grp">
-   <h2>4. Consignes</h2>
+   <h2>4. Compte et consignes</h2>
+   <h3>Qui paie la retouche</h3><div class="chips" id="acct"></div>
+   <p id="acctInfo" style="margin:8px 0 14px;color:var(--mute);font-size:14px"></p>
    <label class="sw"><span>Garder le visage<small>Demandé à l'IA : vérifie toujours le visage avant d'envoyer à la cliente</small></span><input type="checkbox" id="face" checked></label>
    <label class="sw"><span>Ventre mis en valeur<small>Mains et lumière qui guident le regard vers le ventre</small></span><input type="checkbox" id="belly" checked></label>
    <label class="sw"><span>Garder la pose<small>Même posture que sur la photo d'origine</small></span><input type="checkbox" id="pose" checked></label>
@@ -180,12 +185,12 @@ let st={s:'foret',c:7,f:0,t:2,l:0,r:0,m:[0],n:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem('feerie2')||'{}'))}catch(e){}
 const $=id=>document.getElementById(id);
 let PASS='';try{PASS=localStorage.getItem('feerieP')||''}catch(e){}
-let cfg={price:.0645};
+let cfg={price:.0645,hfCredits:1.5},me={pass:false,hf:null},mode='';try{mode=localStorage.getItem('feerieM')||''}catch(e){}
 
 const art=(s,w)=>{const [a,b,c,d]=s.c;let r='';for(let i=0;i<26;i++){const x=(i*37+s.id.length*13)%100,y=(i*53+7)%70,z=1+(i%4);r+=`<circle cx="${x}" cy="${y}" r="${z*.45}" fill="${d}" opacity="${.35+(i%3)*.2}"/>`}
  return `<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g${w}${s.id}" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${c}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></radialGradient><linearGradient id="d${w}${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="100" height="125" fill="url(#g${w}${s.id})"/>${r}<circle cx="50" cy="34" r="16" fill="${d}" opacity=".18"/><path d="M50 30c-4 0-6 3-6 6s2 6 6 6 6-3 6-6-2-6-6-6zM44 44c-6 3-8 10-8 16l3 2c-3 10-20 40-30 63h82C81 102 64 72 61 62l3-2c0-6-2-13-8-16z" fill="url(#d${w}${s.id})" opacity=".92"/><ellipse cx="55" cy="66" rx="7" ry="8" fill="${c}" opacity=".5"/><rect y="110" width="100" height="15" fill="${a}" opacity=".45"/></svg>`};
 const chips=(id,list,key,lab,multi)=>{$(id).innerHTML=list.map((x,i)=>{const on=multi?st[key].includes(i):st[key]===i;const dot=key==='c'?`<i class="dot" style="background:${x[1]}"></i>`:'';return `<button type="button" class="chip" data-k="${key}" data-i="${i}" aria-pressed="${on}">${dot}${lab(x)}</button>`}).join('')};
-const price=n=>(Math.ceil(n*cfg.price*100)/100).toFixed(2).replace('.',',')+' $';
+const price=n=>mode==='hf'?(n*cfg.hfCredits).toString().replace('.',',')+' crédits Higgsfield':(Math.ceil(n*cfg.price*100)/100).toFixed(2).replace('.',',')+' $';
 function draw(){
  $('styles').innerHTML=S.map(s=>`<button type="button" class="st" data-s="${s.id}" aria-pressed="${st.s===s.id}"><span class="th">${art(s,'t')}</span><span>${s.n}</span></button>`).join('');
  const s=S.find(x=>x.id===st.s);
@@ -194,6 +199,7 @@ function draw(){
  chips('light',L,'l',x=>x[0]);chips('format',R,'r',x=>`${x[0]} · ${x[2]}`);chips('magic',M,'m',x=>x[0],true);
  chips('count',N.map(n=>[n+(n>1?' versions':' version')]),'n',x=>x[0]);
  $('sum').innerHTML=`<b>${s.n}</b><br>${N[st.n]} image${N[st.n]>1?'s':''} · ≈ ${price(N[st.n])}`;
+ drawAcct();
  try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}
 }
 document.addEventListener('click',ev=>{
@@ -204,13 +210,30 @@ document.addEventListener('click',ev=>{
 });
 
 /* connexion */
-const api=async(p,o={})=>{const r=await fetch(p,{...o,headers:{'x-pass':PASS,'Content-Type':'application/json'}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||('Erreur '+r.status)),{status:r.status});return j};
+const api=async(p,o={})=>{const r=await fetch(p,{...o,headers:{...(PASS?{'x-pass':PASS}:{}),'Content-Type':'application/json'}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||('Erreur '+r.status)),{status:r.status});return j};
 const showLogin=m=>{$('login').hidden=false;$('lerr').textContent=m||''};
-$('lf').addEventListener('submit',async e=>{e.preventDefault();PASS=$('pw').value;try{await api('/api/login',{method:'POST',body:'{}'});try{localStorage.setItem('feerieP',PASS)}catch(x){}$('login').hidden=true}catch(x){showLogin(x.message)}});
+const pickMode=()=>{if(mode==='hf'&&!me.hf)mode='';if(mode==='fal'&&!me.pass)mode='';if(!mode)mode=me.hf?'hf':me.pass?'fal':'';try{localStorage.setItem('feerieM',mode)}catch(e){}};
+async function refresh(){
+ try{me=await api('/api/me')}catch(e){me={pass:false,hf:null}}
+ pickMode();$('login').hidden=!!mode;$('demo').hidden=!(cfg.demo&&mode==='fal');draw();
+}
+function drawAcct(){
+ const a=[];if(me.hf)a.push(['hf',`Higgsfield${me.hf.credits?' · '+me.hf.credits+' crédits':''}`]);if(me.pass)a.push(['fal','fal.ai (clé du serveur)']);
+ $('acct').innerHTML=a.map(x=>`<button type="button" class="chip" data-m="${x[0]}" aria-pressed="${mode===x[0]}">${x[1]}</button>`).join('');
+ const i=$('acctInfo');i.textContent='';
+ if(me.hf){const b=document.createElement('button');b.type='button';b.className='chip';b.id='hfout';b.textContent='Déconnecter Higgsfield';i.append(b)}
+ else{const l=document.createElement('a');l.href='/auth/higgsfield';l.className='acl';l.textContent='Connecter mon compte Higgsfield (pour utiliser mes crédits)';i.append(l)}
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;try{localStorage.setItem('feerieM',mode)}catch(x){}$('demo').hidden=!(cfg.demo&&mode==='fal');draw();return}
+ if(e.target.id==='hfout'){try{await api('/api/hf/logout',{method:'POST',body:'{}'})}catch(x){}mode='';await refresh()}
+});
+$('lf').addEventListener('submit',async e=>{e.preventDefault();PASS=$('pw').value;try{await api('/api/login',{method:'POST',body:'{}'});try{localStorage.setItem('feerieP',PASS)}catch(x){}mode='fal';await refresh()}catch(x){showLogin(x.message)}});
 (async()=>{
- try{cfg=await (await fetch('/api/config')).json();$('demo').hidden=!cfg.demo;draw()}catch(e){}
- if(!PASS)return showLogin();
- try{await api('/api/login',{method:'POST',body:'{}'});$('login').hidden=true}catch(e){showLogin()}
+ try{cfg=await (await fetch('/api/config')).json()}catch(e){}
+ if(new URLSearchParams(location.search).get('hf')==='erreur')showLogin('La connexion Higgsfield a échoué, réessaie.');
+ if(location.search)history.replaceState(null,'','/');
+ await refresh();
 })();
 
 /* photo */
@@ -242,7 +265,7 @@ $('go').addEventListener('click',async()=>{
  setState('Envoi de la photo…',false,true);$('res').scrollIntoView({behavior:'smooth'});
  try{
   const n=N[st.n];
-  const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:photo,prompt:prompt_(),aspect:R[st.r][1],count:n})});
+  const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:photo,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode})});
   const t0=Date.now();
   for(;;){
    await sleep(4000);
@@ -254,7 +277,7 @@ $('go').addEventListener('click',async()=>{
    setState(`La retouche est en cours… ${Math.round((Date.now()-t0)/1000)} s (environ une minute)`,false,true);
    if(Date.now()-t0>300000){setState('Ça prend trop de temps. Réessaie.',true);break}
   }
- }catch(e){if(e.status===401)showLogin('Mot de passe à ressaisir');setState(e.message,true)}
+ }catch(e){if(e.status===401){mode='';await refresh();if(!mode)showLogin('Reconnecte-toi')}setState(e.message,true)}
  btn.disabled=false;
 });
 draw();

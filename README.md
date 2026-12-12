@@ -40,3 +40,10 @@ Site privé (protégé par mot de passe) : tu envoies une photo de grossesse, tu
 
 - Le visage est protégé uniquement par la consigne donnée à l'IA : toujours le vérifier avant d'envoyer à la cliente.
 - Les commandes en cours sont gardées en mémoire : si le serveur redémarre pendant une retouche, il faut la relancer.
+
+## Se connecter avec Higgsfield
+
+Sur l'écran d'accueil, le bouton « Se connecter avec Higgsfield » ouvre la page de connexion Higgsfield (OAuth). Une fois connecté, chaque retouche utilise **tes crédits Higgsfield** (≈ 1,5 crédit par image, Seedream 5.5) au lieu de la clé fal.ai. Il faut un abonnement Higgsfield payant. La clé fal.ai reste possible avec le mot de passe. Le choix du compte se fait dans la section 4 de l'appli.
+
+Test sans dépenser : `node test/mock-higgsfield.js` puis `HF_BASE=http://127.0.0.1:3188 APP_PASSWORD=test node server.js`.
+Les sessions sont stockées dans `data/` (ignoré par git).
