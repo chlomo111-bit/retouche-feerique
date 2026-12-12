@@ -203,9 +203,20 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 .std label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 #stp{display:block;width:100%;max-width:360px;border-radius:14px;border:1px solid var(--line);margin-top:10px;background:#0c2226}
 </style>
+<section id="beaute">
+ <div class="wrap">
+  <h2>5. Retouche beauté</h2>
+  <label class="sw"><span>Beauté seule<small>Ne change ni le décor ni la tenue : seulement les améliorations cochées ci-dessous</small></span><input type="checkbox" id="b_only"></label>
+  <label class="sw"><span>Lisser la peau<small>Boutons, bleus, rougeurs, petites marques. La texture naturelle reste</small></span><input type="checkbox" id="b_skin"></label>
+  <label class="sw"><span>Améliorer le visage<small>Teint uniforme, regard lumineux, sans changer ses traits</small></span><input type="checkbox" id="b_face"></label>
+  <label class="sw"><span>Améliorer les cheveux<small>Mèches rebelles, brillance et volume, même coiffure et même couleur</small></span><input type="checkbox" id="b_hair"></label>
+  <label class="sw"><span>Améliorer la tenue<small>Plis, tombé du tissu, ajustement, tissu propre</small></span><input type="checkbox" id="b_fit"></label>
+  <h3 class="h3">Intensité</h3><div class="chips" id="b_lvl"></div>
+ </div>
+</section>
 <section class="std" id="stdsec">
  <div class="wrap">
-  <h2>5. Save the date</h2>
+  <h2>6. Save the date</h2>
   <label class="sw"><span>Ajouter l'écriture Save the date<small>Les noms et la date sont écrits sur la photo finale, en belle écriture</small></span><input type="checkbox" id="std"></label>
   <div id="stdf" hidden>
    <div class="row"><div><label class="f" for="stn">Noms du couple</label><input type="text" id="stn" placeholder="Sarah &amp; David" autocomplete="off"></div>
@@ -297,7 +308,7 @@ const L=[['Heure dorée','warm golden hour light'],['Nuit magique','magical nigh
 const R=[['4:5','4:5','Post Instagram'],['9:16','9:16','Story / Reel'],['2:3','2:3','Tirage photo'],['Original','auto','Comme la photo']];
 const M=[['Poussière d\'or','floating golden sparkles'],['Pétales qui volent','petals flying in the air'],['Lucioles','glowing fireflies'],['Bokeh','soft bokeh lights'],['Voile au vent','fabric flowing in the wind']];
 const N=[1,2,3];
-let st={k:0,cat:'fee',s:'foret',c:7,f:0,t:2,l:0,r:0,m:[0],n:0,std:{on:false,names:'',date:'',loc:'',txt:'',lang:0,font:0,col:0,pos:2}};
+let st={k:0,cat:'fee',s:'foret',c:7,f:0,t:2,l:0,r:0,m:[0],n:0,b:{only:false,skin:false,face:false,hair:false,fit:false,lvl:1},std:{on:false,names:'',date:'',loc:'',txt:'',lang:0,font:0,col:0,pos:2}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('feerie2')||'{}'))}catch(e){}
 const $=id=>document.getElementById(id);
 let PASS='';try{localStorage.removeItem('feerieP')}catch(e){}
@@ -317,9 +328,9 @@ function draw(){
  $('belly').closest('label').hidden=!K[st.k].belly;
  chips('light',L,'l',x=>x[0]);chips('format',R,'r',x=>`${x[0]} · ${x[2]}`);chips('magic',M,'m',x=>x[0],true);
  chips('count',N.map(n=>[n+(n>1?' versions':' version')]),'n',x=>x[0]);
- const np=Math.max(1,photos.length),tot=N[st.n]*np;$('sum').innerHTML=`<b>${K[st.k].n} · ${s.n}</b><br>${np>1?np+' photos × ':''}${N[st.n]} image${N[st.n]>1?'s':''} · ≈ ${price(tot)}`;
+ const np=Math.max(1,photos.length),tot=N[st.n]*np;$('sum').innerHTML=`<b>${K[st.k].n} · ${st.b.only?'Beauté seule':s.n}</b><br>${np>1?np+' photos × ':''}${N[st.n]} image${N[st.n]>1?'s':''} · ≈ ${price(tot)}`;
  drawAcct();
- if(typeof drawStd==='function')drawStd();
+ if(typeof drawStd==='function'){drawStd();drawBeaute()}
  try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}
 }
 document.addEventListener('click',ev=>{
@@ -370,8 +381,15 @@ $('file').addEventListener('change',async e=>{const fs_=[...e.target.files].slic
 $('swap').addEventListener('click',e=>{e.preventDefault();$('file').click()});
 
 /* commande */
+function beautyText(){const b=st.b,L=['subtle, very natural','natural','clearly visible but still natural'][b.lvl],a=[];
+ if(b.skin)a.push(`smooth the skin (${L}): remove pimples, blemishes, bruises, redness and marks, even out the skin tone, keep realistic pore texture, no plastic or waxy look`);
+ if(b.face)a.push(`enhance the face (${L}): even complexion, balanced soft light, brighter eyes, natural makeup polish, without changing facial structure, expression or identity`);
+ if(b.hair)a.push(`improve the hair (${L}): tame flyaways, add natural shine and volume, keep exactly the same hairstyle and hair color`);
+ if(b.fit)a.push(`improve the outfit (${L}): smooth wrinkles and creases, fix the fit and drape, make the fabric look clean and well tailored, keep the same outfit design and color`);
+ return a.join('; ')}
 function prompt_(){
  const s=S.find(x=>x.id===st.s),k=K[st.k];
+ if(st.b.only){const t=beautyText();return `Professional photo retouching. Edit this photo of ${k.who}: keep the background, the scene, the pose, the composition, the lighting and the clothing exactly as in the original. Only apply these improvements: ${t||'a subtle overall polish'}. Keep the identity of every person exactly identical. Photorealistic, natural result, no extra limbs, no text.`}
  const base=st.c===7?(s.g||'an elegant couture gown'):`a ${C[st.c][2]} gown made of ${F[st.f][1]}`;
  const gown=st.c===7&&s.g?`${s.g}, with touches of ${F[st.f][1]}`:base;
  const keepFit=$('keepfit').checked;
@@ -379,7 +397,7 @@ function prompt_(){
  const keep=[$('face').checked?'keep the faces, skin tones, hair and identity of every person exactly identical to the original photo':'',$('pose').checked?'keep the same poses and body positions':'',k.belly&&$('belly').checked?'beautifully highlight her pregnant belly':''].filter(Boolean).join('; ');
  const what=keepFit?'only the background (keep all clothing exactly as in the original)':'only the outfit and the background';
  const outfit=keepFit?'':` Outfit: ${k.outfit(gown)}${k.train?', with '+T[st.t][1]:''}.`;
- return `${s.cat==='fee'?k.intro.replace('Fine-art','Fine-art fairytale'):k.intro+' on location'}. Edit this photo of ${k.who}: replace ${what}.${outfit} Scene: ${s.s}. People stay in the foreground, sharp, with correct scale, and lighting, perspective and shadows matching the new scene. ${L[st.l][1]}. Magical details: ${fx||'none'}.${st.std&&st.std.on?` Compose the shot with calm, uncluttered space in the ${['top','middle','bottom'][st.std.pos]} area of the frame, no text anywhere in the image.`:''} ${keep}. Photorealistic, high-end editorial retouching, natural skin, no extra limbs, no text.`;
+ return `${s.cat==='fee'?k.intro.replace('Fine-art','Fine-art fairytale'):k.intro+' on location'}. Edit this photo of ${k.who}: replace ${what}.${outfit} Scene: ${s.s}. People stay in the foreground, sharp, with correct scale, and lighting, perspective and shadows matching the new scene. ${L[st.l][1]}. Magical details: ${fx||'none'}.${st.std&&st.std.on?` Compose the shot with calm, uncluttered space in the ${['top','middle','bottom'][st.std.pos]} area of the frame, no text anywhere in the image.`:''} ${keep}. Photorealistic, high-end editorial retouching, natural skin, no extra limbs, no text.${beautyText()?` Also: ${beautyText()}.`:''}`;
 }
 function setState(t,err,spin){const e=$('state');e.className=err?'err':'';e.textContent='';if(spin){const i=document.createElement('i');i.className='spin';e.append(i)}e.append(t);$('res').classList.add('on')}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -434,6 +452,11 @@ async function drawStdPrev(){const c=$('stp');if(!c)return;await loadFonts();con
  let ok=false;if(photo){try{const im=await loadImg(photo),k=Math.max(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*k)/2,(c.height-im.height*k)/2,im.width*k,im.height*k);ok=true}catch(e){}}
  if(!ok){const g=x.createLinearGradient(0,0,c.width,c.height);g.addColorStop(0,'#2c5c5f');g.addColorStop(1,'#0c2226');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
  paintStd(x,c.width,c.height,{...st.std,names:st.std.names||'Sarah & David',date:st.std.date||(st.std.txt?'':'2027-06-12')})}
+const BL=['Léger','Naturel','Marqué'];
+function drawBeaute(){const b=st.b;for(const k of['only','skin','face','hair','fit'])$('b_'+k).checked=!!b[k];
+ $('b_lvl').innerHTML=BL.map((x,i)=>`<button type="button" class="chip" data-bl="${i}" aria-pressed="${b.lvl===i}">${x}</button>`).join('')}
+['only','skin','face','hair','fit'].forEach(k=>$('b_'+k).onchange=()=>{st.b[k]=$('b_'+k).checked;draw()});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-bl]');if(!x)return;st.b.lvl=+x.dataset.bl;draw()});
 function drawStd(){
  const d=st.std;$('std').checked=!!d.on;$('stdf').hidden=!d.on;
  const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v||''};set('stn',d.names);set('std_d',d.date);set('stl',d.loc);set('stt',d.txt);
@@ -532,8 +555,8 @@ $('go').addEventListener('click',async()=>{
  try{
   for(let pi=0;pi<photos.length;pi++){
    const cur=photos[pi],tag=photos.length>1?`Photo ${pi+1} sur ${photos.length}`:'';
-   const settings={st:{...st},tg:{keepfit:$('keepfit').checked,face:$('face').checked,pose:$('pose').checked,belly:$('belly').checked}};
-   const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:cur,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,label:`${K[st.k].n} · ${S.find(x=>x.id===st.s).n}`,thumb:await thumb(cur),settings})});
+   const settings={st:{...st,b:{...st.b},std:{...st.std}},tg:{keepfit:$('keepfit').checked,face:$('face').checked,pose:$('pose').checked,belly:$('belly').checked}};
+   const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:cur,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,label:st.b.only?`${K[st.k].n} · Beauté`:`${K[st.k].n} · ${S.find(x=>x.id===st.s).n}`,thumb:await thumb(cur),settings})});
    const t0=Date.now();
    for(;;){
     await sleep(4000);

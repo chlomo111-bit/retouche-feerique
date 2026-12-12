@@ -63,3 +63,7 @@ Les sessions sont stockées dans `data/` (ignoré par git).
 ## Save the date
 
 Séance « Save the date » (ou case à cocher section 5) : noms du couple, date (calendrier ou texte libre), lieu, langue de la date, écriture (Élégant/Romantique/Moderne), couleur, position. Le texte est dessiné par le site (pas par l'IA) sur chaque résultat ; « Sans texte » donne la version brute. Le bouton « Save the date » du plein écran l'ajoute aussi à une ancienne retouche.
+
+## Retouche beauté
+
+Section 5 : lisser la peau (boutons, bleus), améliorer le visage, les cheveux, la tenue, avec intensité léger/naturel/marqué. « Beauté seule » ne touche ni le décor ni la tenue. Le visage garde son identité ; vérifie toujours avec le curseur Avant/Après.
