@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Retouche féerique</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6efe9,#0c2226);--card:light-dark(#fff,#13333a);--ink:light-dark(#14262a,#f3ece6);--mute:light-dark(#5d6c6e,#a9bcbc);--line:light-dark(#e3d6cc,#24474e);--deep:#0c2226;--acc:#ff8a6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:24px;margin-bottom:12px}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+section{padding:22px 0;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 70% 10%,#2c5c5f 0%,#0c2226 60%);display:grid;place-items:center;padding:20px;color:#f3ece6}
+#login[hidden]{display:none}
+#lf{width:min(100%,360px);display:grid;gap:12px}
+#lf h1{font-size:40px}
+#lf input{height:48px;border-radius:12px;border:1.5px solid #5f8f8f;background:#0a1b1e;color:#fff;padding:0 14px;font-size:16px}
+#lerr{margin:0;min-height:1.4em;color:#ffb4a4;font-size:14px}
+.demo{background:#ffe9b8;color:#3a2a00;text-align:center;font-size:14px;padding:6px 12px}
+.demo[hidden]{display:none}
+</style>
+<div id="login"><form id="lf"><h1>Retouche féerique</h1><input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe"><button class="go" type="submit">Entrer</button><p id="lerr" role="alert"></p></form></div>
+<div class="demo" id="demo" hidden>Mode démo : la clé de l'IA n'est pas branchée, la photo revient sans retouche et rien n'est dépensé.</div>
+
+<style>
+.hero{background:radial-gradient(120% 90% at 70% 10%,#2c5c5f 0%,#0c2226 60%);color:#f3ece6;padding:22px 0 26px}
+.hero h1{font-size:clamp(34px,8vw,52px)}
+.hero p{margin:8px 0 0;color:#cfe0de;max-width:560px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:18px}
+@media(max-width:700px){.stage{gap:10px}.mood{padding:12px}.mood h3{font-size:20px}.mood p{font-size:13px}.drop b{font-size:17px}.drop span{padding:10px;font-size:14px}}
+.drop{position:relative;aspect-ratio:4/5;border-radius:18px;border:2px dashed #5f8f8f;display:grid;place-items:center;overflow:hidden;background:#0a1b1e;cursor:pointer;text-align:center}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.drop span{padding:20px;color:#cfe0de}
+.drop b{display:block;font-size:20px;color:#fff;margin-bottom:4px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.mood{border-radius:18px;aspect-ratio:4/5;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff}
+.mood svg{position:absolute;inset:0;width:100%;height:100%}
+.mood h3{position:relative;font-family:Marcellus,serif;font-weight:400;font-size:28px;margin:0}
+.mood p{position:relative;margin:4px 0 0;font-size:15px;color:#f6eee8}
+.tag{position:relative;align-self:flex-start;background:rgba(0,0,0,.35);border-radius:99px;padding:3px 10px;font-size:13px;margin-bottom:auto}
+.swap{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px;display:none}
+.has .swap{display:block}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <h1>Retouche féerique</h1>
+  <p>Choisis la photo de grossesse avant retouche, puis l'univers : la future maman devient l'héroïne d'un conte.</p>
+  <div class="stage">
+   <label class="drop" id="drop">
+    <input type="file" id="file" accept="image/*">
+    <span id="dropTxt"><b>Choisir la photo</b>Photo avant retouche, depuis ta galerie</span>
+    <img id="prev" alt="" hidden>
+    <button class="swap" type="button" id="swap">Changer</button>
+   </label>
+   <div class="mood" id="mood"></div>
+  </div>
+ </div>
+</header>
+
+<style>
+#res{display:none}
+#res.on{display:block}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.rg figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rg img{display:block;width:100%;height:auto}
+.rg figcaption{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;font-size:14px;flex-wrap:wrap}
+.rg a,.rg button{min-height:44px;display:inline-flex;align-items:center;border:1.5px solid var(--line);background:none;border-radius:99px;padding:0 14px;cursor:pointer;color:var(--ink);text-decoration:none}
+.rg .main{background:var(--acc);border-color:var(--acc);color:#1b0f0b;font-weight:700}
+#state{margin:0 0 12px;color:var(--mute)}
+#state.err{color:#c0392b}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<section id="res">
+ <div class="wrap">
+  <h2>Ta retouche</h2>
+  <p id="state" role="status"></p>
+  <div class="rg" id="rg"></div>
+ </div>
+</section>
+
+<style>
+.styles{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.st{flex:0 0 148px;scroll-snap-align:start;border:2px solid transparent;border-radius:14px;padding:0;background:none;cursor:pointer;text-align:left}
+.st .th{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden}
+.st .th svg{width:100%;height:100%;display:block}
+.st span{display:block;font-weight:600;font-size:15px;padding:6px 4px 2px}
+.st[aria-pressed=true]{border-color:var(--acc)}
+</style>
+<section>
+ <div class="wrap">
+  <h2>1. L'univers</h2>
+  <div class="styles" id="styles"></div>
+ </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.grp h3{margin:0 0 8px;font-size:16px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.dot{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw small{display:block;color:var(--mute);font-size:13px}
+.sw input{width:24px;height:24px;accent-color:var(--acc)}
+</style>
+<section>
+ <div class="wrap grid">
+  <div class="grp">
+   <h2>2. La robe</h2>
+   <h3>Couleur</h3><div class="chips" id="color"></div>
+   <h3 style="margin-top:14px">Matière</h3><div class="chips" id="fabric"></div>
+   <h3 style="margin-top:14px">Traîne</h3><div class="chips" id="train"></div>
+  </div>
+  <div class="grp">
+   <h2>3. Lumière et cadrage</h2>
+   <h3>Lumière</h3><div class="chips" id="light"></div>
+   <h3 style="margin-top:14px">Format</h3><div class="chips" id="format"></div>
+   <h3 style="margin-top:14px">Effets magiques</h3><div class="chips" id="magic"></div>
+  </div>
+  <div class="grp">
+   <h2>4. Consignes</h2>
+   <label class="sw"><span>Garder le visage<small>Demandé à l'IA : vérifie toujours le visage avant d'envoyer à la cliente</small></span><input type="checkbox" id="face" checked></label>
+   <label class="sw"><span>Ventre mis en valeur<small>Mains et lumière qui guident le regard vers le ventre</small></span><input type="checkbox" id="belly" checked></label>
+   <label class="sw"><span>Garder la pose<small>Même posture que sur la photo d'origine</small></span><input type="checkbox" id="pose" checked></label>
+   <h3 style="margin-top:14px">Nombre de versions</h3><div class="chips" id="count"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.bar{position:sticky;bottom:0;background:var(--deep);color:#f3ece6;padding:12px 0 calc(12px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.25)}
+.bar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sum{flex:1 1 200px;font-size:14px;color:#cfe0de}
+.sum b{color:#fff;font-size:16px}
+.go{min-height:48px;border:0;border-radius:99px;background:var(--acc);color:#1b0f0b;font-weight:700;padding:0 22px;cursor:pointer;font-size:16px}
+.go:disabled{opacity:.5;cursor:default}
+</style>
+<div class="bar">
+ <div class="wrap">
+  <div class="sum" id="sum"></div>
+  <button class="go" id="go" type="button">Créer la retouche</button>
+ </div>
+</div>
+
+<script>
+{
+const S=[
+ {id:'fleurs',n:'Reine des fleurs',d:'Robe de pétales, arche de roses, poussière dorée',c:['#3a1d2b','#c75b7a','#f7c9a8','#ffe9b8'],g:'a spectacular gown made of thousands of real rose and peony petals',s:'standing under a giant blooming arch of roses and wisteria, floating golden pollen'},
+ {id:'ciel',n:'Princesse céleste',d:'Robe étoilée, traîne qui vole, lune géante',c:['#070b24','#22306b','#8fa3ff','#fff4cf'],g:'a celestial gown embroidered with glowing stars and constellations',s:'a night sky with a giant luminous moon and the milky way'},
+ {id:'lac',n:'Déesse du lac',d:'Voile fluide, eau miroir, brume et lucioles',c:['#0b2a33','#2f7f86','#bfe6e0','#fff8e0'],g:'a flowing ethereal chiffon gown',s:'standing barefoot on a mirror-still lake, soft morning mist, hundreds of glowing fireflies, water lilies'},
+ {id:'foret',n:'Forêt enchantée',d:'Arbres géants, mousse, rayons de lumière',c:['#0d2416','#2e6b3a','#a8d08d','#fff1b0'],g:'a fairy gown of moss green silk with leaf and vine embroidery',s:'an ancient enchanted forest with giant trees, god rays through the canopy, glowing mushrooms'},
+ {id:'givre',n:'Palais de givre',d:'Cristaux de glace, neige, lumière bleutée',c:['#0d1e33','#4a7fb5','#d6ecff','#ffffff'],g:'a gown covered in ice crystals and frost lace with a long icy cape',s:'a palace of ice with snowflakes falling and soft blue light'},
+ {id:'or',n:'Déesse dorée',d:'Drapé d\'or, colonnes, soleil couchant',c:['#2b1606','#a8661d','#f2c46b','#fff3d1'],g:'a liquid gold draped goddess gown with a golden crown of leaves',s:'ancient marble columns, warm sunset light and gold dust in the air'},
+ {id:'papillons',n:'Jardin de papillons',d:'Papillons lumineux, jardin pastel',c:['#2a1f3d','#7a6bb3','#f2c6e0','#fff6ea'],g:'a pastel tulle gown covered with hundreds of luminous butterflies',s:'a dreamy pastel flower garden with butterflies flying around'},
+ {id:'ocean',n:'Océan de perles',d:'Robe de perles, vagues, coquillages',c:['#06222e','#1c6d86','#9fe0e8','#fff9ef'],g:'a mermaid-inspired gown woven with pearls and iridescent sequins',s:'standing on a rock by turquoise waves at golden hour, sea foam and seashells'}
+];
+const C=[['Blanc nacré','#f6f1ea','pearl white'],['Or','#d9a441','gold'],['Rose poudré','#f2b9c8','powder pink'],['Bleu nuit','#1d2c6b','midnight blue'],['Émeraude','#1f7a55','emerald'],['Rubis','#a3162e','ruby red'],['Lavande','#b7a3e0','lavender'],['Selon l\'univers','linear-gradient(135deg,#f2b9c8,#8fa3ff,#d9a441)','']];
+const F=[['Tulle','layers of airy tulle'],['Soie','fluid silk'],['Pétales','real flower petals'],['Cristaux','sparkling crystals'],['Plumes','soft feathers'],['Dentelle','delicate lace']];
+const T=[['Normale','a graceful train'],['Longue','a long flowing train'],['Spectaculaire','a huge spectacular train spreading across the scene']];
+const L=[['Heure dorée','warm golden hour light'],['Nuit magique','magical night light with glowing accents'],['Aube brumeuse','soft misty dawn light'],['Studio de conte','dramatic fairytale studio lighting with rim light']];
+const R=[['4:5','4:5','Post Instagram'],['9:16','9:16','Story / Reel'],['2:3','2:3','Tirage photo'],['Original','auto','Comme la photo']];
+const M=[['Poussière d\'or','floating golden sparkles'],['Pétales qui volent','petals flying in the air'],['Lucioles','glowing fireflies'],['Bokeh','soft bokeh lights'],['Voile au vent','fabric flowing in the wind']];
+const N=[1,2,3];
+let st={s:'foret',c:7,f:0,t:2,l:0,r:0,m:[0],n:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem('feerie2')||'{}'))}catch(e){}
+const $=id=>document.getElementById(id);
+let PASS='';try{PASS=localStorage.getItem('feerieP')||''}catch(e){}
+let cfg={price:.0645};
+
+const art=(s,w)=>{const [a,b,c,d]=s.c;let r='';for(let i=0;i<26;i++){const x=(i*37+s.id.length*13)%100,y=(i*53+7)%70,z=1+(i%4);r+=`<circle cx="${x}" cy="${y}" r="${z*.45}" fill="${d}" opacity="${.35+(i%3)*.2}"/>`}
+ return `<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g${w}${s.id}" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="${c}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></radialGradient><linearGradient id="d${w}${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="100" height="125" fill="url(#g${w}${s.id})"/>${r}<circle cx="50" cy="34" r="16" fill="${d}" opacity=".18"/><path d="M50 30c-4 0-6 3-6 6s2 6 6 6 6-3 6-6-2-6-6-6zM44 44c-6 3-8 10-8 16l3 2c-3 10-20 40-30 63h82C81 102 64 72 61 62l3-2c0-6-2-13-8-16z" fill="url(#d${w}${s.id})" opacity=".92"/><ellipse cx="55" cy="66" rx="7" ry="8" fill="${c}" opacity=".5"/><rect y="110" width="100" height="15" fill="${a}" opacity=".45"/></svg>`};
+const chips=(id,list,key,lab,multi)=>{$(id).innerHTML=list.map((x,i)=>{const on=multi?st[key].includes(i):st[key]===i;const dot=key==='c'?`<i class="dot" style="background:${x[1]}"></i>`:'';return `<button type="button" class="chip" data-k="${key}" data-i="${i}" aria-pressed="${on}">${dot}${lab(x)}</button>`}).join('')};
+const price=n=>(Math.ceil(n*cfg.price*100)/100).toFixed(2).replace('.',',')+' $';
+function draw(){
+ $('styles').innerHTML=S.map(s=>`<button type="button" class="st" data-s="${s.id}" aria-pressed="${st.s===s.id}"><span class="th">${art(s,'t')}</span><span>${s.n}</span></button>`).join('');
+ const s=S.find(x=>x.id===st.s);
+ $('mood').innerHTML=art(s,'m')+`<span class="tag">Ambiance choisie</span><h3>${s.n}</h3><p>${s.d}</p>`;
+ chips('color',C,'c',x=>x[0]);chips('fabric',F,'f',x=>x[0]);chips('train',T,'t',x=>x[0]);
+ chips('light',L,'l',x=>x[0]);chips('format',R,'r',x=>`${x[0]} · ${x[2]}`);chips('magic',M,'m',x=>x[0],true);
+ chips('count',N.map(n=>[n+(n>1?' versions':' version')]),'n',x=>x[0]);
+ $('sum').innerHTML=`<b>${s.n}</b><br>${N[st.n]} image${N[st.n]>1?'s':''} · ≈ ${price(N[st.n])}`;
+ try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-s],[data-k]');if(!b)return;
+ if(b.dataset.s)st.s=b.dataset.s;
+ else{const k=b.dataset.k,i=+b.dataset.i;if(k==='m'){st.m=st.m.includes(i)?st.m.filter(x=>x!==i):[...st.m,i]}else st[k]=i}
+ draw();
+});
+
+/* connexion */
+const api=async(p,o={})=>{const r=await fetch(p,{...o,headers:{'x-pass':PASS,'Content-Type':'application/json'}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||('Erreur '+r.status)),{status:r.status});return j};
+const showLogin=m=>{$('login').hidden=false;$('lerr').textContent=m||''};
+$('lf').addEventListener('submit',async e=>{e.preventDefault();PASS=$('pw').value;try{await api('/api/login',{method:'POST',body:'{}'});try{localStorage.setItem('feerieP',PASS)}catch(x){}$('login').hidden=true}catch(x){showLogin(x.message)}});
+(async()=>{
+ try{cfg=await (await fetch('/api/config')).json();$('demo').hidden=!cfg.demo;draw()}catch(e){}
+ if(!PASS)return showLogin();
+ try{await api('/api/login',{method:'POST',body:'{}'});$('login').hidden=true}catch(e){showLogin()}
+})();
+
+/* photo */
+let photo='';
+const loadPhoto=f=>new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,2048/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.9))};img.onerror=()=>ko(new Error('Photo illisible'));img.src=u});
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{photo=await loadPhoto(f);$('prev').src=photo;$('prev').hidden=false;$('dropTxt').hidden=true;$('drop').classList.add('has')}catch(x){setState(x.message,true)}});
+$('swap').addEventListener('click',e=>{e.preventDefault();$('file').click()});
+
+/* commande */
+function prompt_(){
+ const s=S.find(x=>x.id===st.s);
+ const gown=st.c===7?`${s.g}, with touches of ${F[st.f][1]}`:`a ${C[st.c][2]} gown made of ${F[st.f][1]}`;
+ const fx=st.m.map(i=>M[i][1]).join(', ');
+ const keep=[$('face').checked?'keep her face, skin tone, hair and identity exactly identical to the original photo':'',$('pose').checked?'keep the same pose and body position':'',$('belly').checked?'beautifully highlight her pregnant belly':''].filter(Boolean).join('; ');
+ return `Fine-art fairytale maternity photo. Edit this photo of a pregnant woman: replace only her dress and the background. Dress: ${gown}, with ${T[st.t][1]}. Scene: ${s.s}. ${L[st.l][1]}. Magical details: ${fx||'none'}. ${keep}. Photorealistic, high-end editorial retouching, natural skin, no extra limbs, no text.`;
+}
+function setState(t,err,spin){const e=$('state');e.className=err?'err':'';e.textContent='';if(spin){const i=document.createElement('i');i.className='spin';e.append(i)}e.append(t);$('res').classList.add('on')}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const dl=async(u,name)=>{try{let blob;if(u.startsWith('data:'))blob=await (await fetch(u)).blob();else{const r=await fetch('/api/dl?u='+encodeURIComponent(u),{headers:{'x-pass':PASS}});if(!r.ok)throw 0;blob=await r.blob()}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()}catch(e){window.open(u,'_blank')}};
+function show(urls){
+ const g=$('rg');g.textContent='';
+ const add=(src,label,main,n)=>{const f=document.createElement('figure'),im=document.createElement('img');im.src=src;im.alt=label;const c=document.createElement('figcaption'),sp=document.createElement('span');sp.textContent=label;c.append(sp);
+  if(main){const b=document.createElement('button');b.type='button';b.className='main';b.textContent='Enregistrer';b.onclick=()=>dl(src,`retouche-feerique-${n}.jpg`);c.append(b)}f.append(im,c);g.append(f)};
+ add(photo,'Avant',false);urls.forEach((u,i)=>add(u,urls.length>1?`Version ${i+1}`:'Après',true,i+1));
+}
+$('go').addEventListener('click',async()=>{
+ if(!photo){setState('Choisis d\'abord la photo avant retouche.',true);window.scrollTo({top:0,behavior:'smooth'});return}
+ const btn=$('go');btn.disabled=true;$('rg').textContent='';
+ setState('Envoi de la photo…',false,true);$('res').scrollIntoView({behavior:'smooth'});
+ try{
+  const n=N[st.n];
+  const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:photo,prompt:prompt_(),aspect:R[st.r][1],count:n})});
+  const t0=Date.now();
+  for(;;){
+   await sleep(4000);
+   const r=await api('/api/result/'+j.id);
+   if(r.state==='done'){show(r.images);setState(`Terminée en ${Math.round((Date.now()-t0)/1000)} secondes. Vérifie le visage avant d'envoyer à la cliente.`);
+    try{const h=JSON.parse(localStorage.getItem('feerieH')||'[]');h.unshift({n:S.find(x=>x.id===st.s).n,d:Date.now()});localStorage.setItem('feerieH',JSON.stringify(h.slice(0,20)))}catch(e){}
+    break}
+   if(r.state==='error'){setState(r.error,true);break}
+   setState(`La retouche est en cours… ${Math.round((Date.now()-t0)/1000)} s (environ une minute)`,false,true);
+   if(Date.now()-t0>300000){setState('Ça prend trop de temps. Réessaie.',true);break}
+  }
+ }catch(e){if(e.status===401)showLogin('Mot de passe à ressaisir');setState(e.message,true)}
+ btn.disabled=false;
+});
+draw();
+}
+</script>
+</body>
+</html>

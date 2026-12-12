@@ -1,0 +1,9 @@
+{
+  "name": "retouche-feerique",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Retouche féerique de photos de grossesse (Seedream 5.5 via fal.ai)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

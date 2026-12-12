@@ -1,0 +1,42 @@
+# Retouche féerique
+
+Site privé (protégé par mot de passe) : tu envoies une photo de grossesse, tu choisis l'univers, la robe et la lumière, et Seedream 5.5 (via fal.ai) renvoie la version féerique. Une image par retouche par défaut, environ 0,065 $ l'image.
+
+- `server.js` : petit serveur sans dépendance (Node 18+). Il garde la clé fal.ai secrète, limite les images par jour (`MAX_IMAGES_PER_DAY`) et bloque les mauvais mots de passe.
+- `public/index.html` : l'interface (téléphone d'abord).
+- Sans `FAL_KEY`, le site tourne en **mode démo** : la photo revient sans retouche et rien n'est dépensé.
+
+## Installer sur le serveur (VPS)
+
+1. Créer un compte sur fal.ai, ajouter un peu de crédit, créer une clé API.
+2. Sur le serveur :
+   ```
+   git clone https://github.com/chlomo111-bit/retouche-feerique /opt/bots/retouche-feerique
+   cd /opt/bots/retouche-feerique && cp .env.example .env && nano .env   # FAL_KEY + APP_PASSWORD
+   ```
+3. Service permanent (`/etc/systemd/system/retouche-feerique.service`) :
+   ```
+   [Unit]
+   Description=Retouche feerique
+   After=network.target
+   [Service]
+   WorkingDirectory=/opt/bots/retouche-feerique
+   EnvironmentFile=/opt/bots/retouche-feerique/.env
+   ExecStart=/usr/bin/node server.js
+   Restart=always
+   [Install]
+   WantedBy=multi-user.target
+   ```
+   puis `systemctl enable --now retouche-feerique`.
+4. Adresse HTTPS avec Caddy (`/etc/caddy/Caddyfile`) :
+   ```
+   retouche.assoulineweb.com {
+     reverse_proxy 127.0.0.1:3100
+   }
+   ```
+   puis `systemctl reload caddy`, et un enregistrement DNS `retouche` vers l'IP du serveur.
+
+## Limites connues
+
+- Le visage est protégé uniquement par la consigne donnée à l'IA : toujours le vérifier avant d'envoyer à la cliente.
+- Les commandes en cours sont gardées en mémoire : si le serveur redémarre pendant une retouche, il faut la relancer.
