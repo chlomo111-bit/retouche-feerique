@@ -398,6 +398,36 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: true });
     }
 
+    if (url.pathname === '/api/classic' && req.method === 'POST') {   // retouche classique (faite dans le navigateur) enregistrée dans la galerie
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      const b = JSON.parse(await readBody(req, 30e6)), ok = x => /^data:image\/jpeg;base64,/.test(x || '');
+      if (!ok(b.image)) return send(res, 400, { error: 'Image invalide' });
+      const id = crypto.randomUUID();
+      fs.writeFileSync(path.join(HIST, `${id}-1.jpg`), Buffer.from(b.image.split(',')[1], 'base64'));
+      if (ok(b.thumb)) fs.writeFileSync(path.join(HIST, `${id}-avant.jpg`), Buffer.from(b.thumb.split(',')[1], 'base64'));
+      if (ok(b.orig)) fs.writeFileSync(path.join(HIST, `${id}-orig.jpg`), Buffer.from(b.orig.split(',')[1], 'base64'));
+      const meta = { id, t: Date.now(), label: String(b.label || 'Retouche classique').slice(0, 90), client: String(b.client || '').trim().slice(0, 60), fav: false, engine: 'classic', settings: null, n: 1, thumb: ok(b.thumb), orig: ok(b.orig) };
+      fs.writeFileSync(path.join(HIST, id + '.json'), JSON.stringify(meta));
+      return send(res, 200, { id });
+    }
+    if (url.pathname === '/api/setthumbs' && req.method === 'GET') {
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      const d = path.join(DATA, 'setthumbs'); fs.mkdirSync(d, { recursive: true });
+      return send(res, 200, { have: fs.readdirSync(d).map(f => (f.match(/^(\d+)\.jpg$/) || [])[1]).filter(Boolean).map(Number) });
+    }
+    if (url.pathname === '/api/setthumb' && req.method === 'POST') {
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      const b = JSON.parse(await readBody(req, 2e6)), i = +b.i;
+      if (!(i >= 0 && i < 99) || !/^data:image\/jpeg;base64,/.test(b.data || '')) return send(res, 400, { error: 'Image invalide' });
+      const d = path.join(DATA, 'setthumbs'); fs.mkdirSync(d, { recursive: true });
+      fs.writeFileSync(path.join(d, i + '.jpg'), Buffer.from(b.data.split(',')[1], 'base64')); return send(res, 200, { ok: true });
+    }
+    const sti = url.pathname.match(/^\/api\/setthumb\/(\d+)\.jpg$/);
+    if (sti && req.method === 'GET') {
+      if (!passOk) return send(res, 401, { error: 'Non autorisé' });
+      const f = path.join(DATA, 'setthumbs', sti[1] + '.jpg'); if (!fs.existsSync(f)) return send(res, 404, { error: 'Introuvable' });
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(f));
+    }
     if (url.pathname === '/api/presets') {
       if (!passOk) return send(res, 401, { error: 'Non autorisé' });
       const P = jload('presets.json', []);

@@ -71,12 +71,12 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 #pcount{position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;font-size:13px;padding:3px 10px}
 #fsc{width:100%;max-width:560px}
 </style>
-<div id="tabs"><button type="button" class="chip" data-tab="c" aria-pressed="true">Créer</button><button type="button" class="chip" data-tab="g" aria-pressed="false">Galerie</button></div>
+<div id="tabs"><button type="button" class="chip" data-tab="c" aria-pressed="true">Créer</button><button type="button" class="chip" data-tab="r" aria-pressed="false">Retouche classique</button><button type="button" class="chip" data-tab="g" aria-pressed="false">Galerie</button></div>
 <div id="tc">
 <header class="hero">
  <div class="wrap">
   <h1>Retouche féerique</h1>
-  <p>Choisis la photo de grossesse avant retouche, puis l'univers : la future maman devient l'héroïne d'un conte.</p>
+  <p><b>Étape 1 · Tes photos.</b> Ajoute une ou plusieurs photos avant retouche (jusqu'à 20).</p>
   <div class="stage">
    <label class="drop" id="drop">
     <input type="file" id="file" accept="image/*" multiple>
@@ -139,19 +139,30 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 .st .th svg{width:100%;height:100%;display:block}
 .st span{display:block;font-weight:600;font-size:15px;padding:6px 4px 2px}
 .st[aria-pressed=true]{border-color:var(--acc)}
+details.adv{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0}
+details.adv>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 18px;font-weight:700;list-style:none}
+details.adv>summary::after{content:"▾";margin-left:auto}
+.setg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.setg{grid-template-columns:repeat(3,1fr)}}
+.sc{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink)}
+.sc[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.sc .pv{display:block;position:relative;width:100%;aspect-ratio:4/5;background:#222}
+.sc .pv svg,.sc .pv img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.sc b{display:block;padding:8px 10px 0;font-size:15px}.sc small{display:block;padding:2px 10px 10px;color:var(--mute);font-size:12.5px;line-height:1.35}
 </style>
 <section>
  <div class="wrap">
-  <h2>Sets prêts</h2>
-  <p style="margin:0 0 10px;color:var(--mute);font-size:14px">Un clic = décor, robe, couleurs et lumière. Choisis ensuite jusqu'à 20 photos : toutes auront exactement le même set.</p>
-  <div class="styles" id="sets"></div>
+  <h2>Étape 2 · Choisis le set</h2>
+  <p style="margin:0 0 10px;color:var(--mute);font-size:14px">Un clic = décor, robe, couleurs et lumière. Toutes tes photos auront exactement le même set.</p>
+  <h3 class="h3">Type de séance</h3><div class="chips" id="sess"></div>
+  <h3 class="h3">Le set</h3><div class="setg" id="sets"></div>
   <div class="row" style="margin-top:12px"><label class="f" for="cli" style="display:block;font-size:14px;color:var(--mute);margin-bottom:4px">Nom de la cliente (facultatif, pour regrouper ses photos)</label><input type="text" id="cli" maxlength="60" autocomplete="off" style="width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;color:var(--ink)"></div>
  </div>
 </section>
+<details class="adv"><summary>Personnaliser le décor, la robe et la lumière (facultatif)</summary>
 <section>
  <div class="wrap">
-  <h2>1. Séance et décor</h2>
-  <h3 class="h3">Type de séance</h3><div class="chips" id="sess"></div>
+  <h2>Décor</h2>
   <h3 class="h3">Lieu</h3><div class="chips" id="cats"></div>
   <div class="styles" id="styles" style="margin-top:12px"></div>
  </div>
@@ -172,19 +183,24 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 <section>
  <div class="wrap grid">
   <div class="grp">
-   <h2>2. La tenue</h2>
+   <h2>La tenue</h2>
    <h3>Couleur</h3><div class="chips" id="color"></div>
    <h3 style="margin-top:14px">Matière</h3><div class="chips" id="fabric"></div>
    <h3 style="margin-top:14px">Traîne</h3><div class="chips" id="train"></div>
   </div>
   <div class="grp">
-   <h2>3. Lumière et cadrage</h2>
+   <h2>Lumière et cadrage</h2>
    <h3>Lumière</h3><div class="chips" id="light"></div>
    <h3 style="margin-top:14px">Format</h3><div class="chips" id="format"></div>
    <h3 style="margin-top:14px">Effets magiques</h3><div class="chips" id="magic"></div>
   </div>
+</div>
+</section>
+</details>
+<section>
+ <div class="wrap">
   <div class="grp">
-   <h2>4. Compte et consignes</h2>
+   <h2>Étape 3 · Lancement</h2>
    <h3>Qui paie la retouche</h3><div class="chips" id="acct"></div>
    <p id="acctInfo" style="margin:8px 0 14px;color:var(--mute);font-size:14px"></p>
    <label class="sw"><span>Garder ma tenue d'origine<small>Seul le décor change, les vêtements restent ceux de la photo</small></span><input type="checkbox" id="keepfit"></label>
@@ -218,7 +234,7 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 </style>
 <section id="beaute">
  <div class="wrap">
-  <h2>5. Retouche beauté</h2>
+  <h2>Retouche beauté (facultatif)</h2>
   <label class="sw"><span>Beauté seule<small>Ne change ni le décor ni la tenue : seulement les améliorations cochées ci-dessous</small></span><input type="checkbox" id="b_only"></label>
   <label class="sw"><span>Lisser la peau<small>Boutons, bleus, rougeurs, petites marques. La texture naturelle reste</small></span><input type="checkbox" id="b_skin"></label>
   <label class="sw"><span>Améliorer le visage<small>Teint uniforme, regard lumineux, sans changer ses traits</small></span><input type="checkbox" id="b_face"></label>
@@ -229,7 +245,7 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 </section>
 <section class="std" id="stdsec">
  <div class="wrap">
-  <h2>6. Save the date</h2>
+  <h2>Save the date (facultatif)</h2>
   <label class="sw"><span>Ajouter l'écriture Save the date<small>Les noms et la date sont écrits sur la photo finale, en belle écriture</small></span><input type="checkbox" id="std"></label>
   <div id="stdf" hidden>
    <div class="row"><div><label class="f" for="stn">Noms du couple</label><input type="text" id="stn" placeholder="Sarah &amp; David" autocomplete="off"></div>
@@ -252,6 +268,35 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 </div>
 
 </div>
+<style>
+#tr .pc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0}
+#tr .pc button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;color:var(--ink);text-align:left}
+#tr .pc button[aria-pressed=true]{border-color:var(--acc)}
+#tr .pc canvas{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd}
+#tr .pc b{display:block;padding:8px 10px 0;font-size:15px}#tr .pc small{display:block;padding:0 10px 10px;color:var(--mute);font-size:13px;line-height:1.3}
+#tr .sl{display:block;margin:12px 0 0}#tr .sl span{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}#tr .sl input{width:100%;accent-color:var(--acc)}
+#trd{display:block;width:100%;min-height:150px;border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;cursor:pointer;margin:8px 0}
+#trd input{display:none}
+</style>
+<section id="tr" hidden>
+ <div class="wrap">
+  <h2>Retouche classique</h2>
+  <p style="margin:0 0 6px;color:var(--mute);font-size:14px">Pas d'IA : ta photo reste ta photo. Lumière dorée, douceur et glow, sans crédit. Les visages sont protégés : aucun glow ni lissage dessus.</p>
+  <label id="trd"><input type="file" id="trf" accept="image/*" multiple><b id="trt">Choisir les photos à retoucher</b><br><small style="color:var(--mute)">Jusqu'à 20 photos d'un coup, même style pour toutes</small></label>
+  <h3 class="h3">Style</h3><div class="pc" id="trp"></div>
+  <h3 class="h3">Réglages</h3>
+  <label class="sl"><span>Intensité<b id="v_s"></b></span><input type="range" id="r_s" min="0" max="100"></label>
+  <label class="sl"><span>Glow doré<b id="v_g"></b></span><input type="range" id="r_g" min="0" max="100"></label>
+  <label class="sl"><span>Chaleur<b id="v_w"></b></span><input type="range" id="r_w" min="-50" max="100"></label>
+  <label class="sl"><span>Lumière<b id="v_e"></b></span><input type="range" id="r_e" min="-50" max="50"></label>
+  <label class="sl"><span>Douceur du contraste<b id="v_c"></b></span><input type="range" id="r_c" min="0" max="100"></label>
+  <label class="sw" style="margin-top:10px"><span>Protéger les visages<small>Pas de glow ni de flou sur les visages, seulement la couleur commune</small></span><input type="checkbox" id="r_f" checked></label>
+  <div style="margin-top:10px"><label class="f" for="trcli" style="display:block;font-size:14px;color:var(--mute);margin-bottom:4px">Nom de la cliente (facultatif)</label><input type="text" id="trcli" maxlength="60" autocomplete="off" style="width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;color:var(--ink)"></div>
+  <p style="margin:14px 0 0"><button class="go" id="trgo" type="button">Retoucher</button></p>
+  <p id="trs" role="status" style="color:var(--mute)"></p>
+  <div class="rg" id="trr" style="margin-top:10px"></div>
+ </div>
+</section>
 <section id="tg" hidden>
  <div class="wrap">
   <h2>Galerie</h2>
@@ -271,7 +316,7 @@ section{padding:22px 0;border-top:1px solid var(--line)}
  </div>
 </section>
 <div id="fs" role="dialog" aria-label="Photo en plein écran">
- <div class="bar"><span id="fsl"></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="dl" id="fsd">Télécharger</button><button type="button" id="fss" style="display:none">Save the date</button><button type="button" id="fsr" style="display:none">Refaire</button><button type="button" id="fsu" style="display:none">Retoucher</button><button type="button" id="fsw" style="display:none">Filigrane</button><button type="button" id="fs4" style="display:none">4K</button><button type="button" id="fsz">Zoom</button><button type="button" id="fsdel" style="display:none">Supprimer</button><button type="button" id="fsx" aria-label="Fermer">✕</button></span></div>
+ <div class="bar"><span id="fsl"></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="dl" id="fsd">Télécharger</button><button type="button" id="fss" style="display:none">Save the date</button><button type="button" id="fsr" style="display:none">Refaire</button><button type="button" id="fsu" style="display:none">Retoucher</button><button type="button" id="fsw" style="display:none">Filigrane</button><button type="button" id="fst" style="display:none">Aperçu du set</button><button type="button" id="fs4" style="display:none">4K</button><button type="button" id="fsz">Zoom</button><button type="button" id="fsdel" style="display:none">Supprimer</button><button type="button" id="fsx" aria-label="Fermer">✕</button></span></div>
  <div class="stage" id="fst"><img id="fsi" alt=""><div id="fsc" hidden></div></div>
  <div class="nav"><button type="button" id="fsp" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">‹</button><span id="fsn"></span><button type="button" id="fsnx" style="min-height:44px;min-width:44px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:99px;cursor:pointer">›</button></div>
 </div>
@@ -365,8 +410,26 @@ function draw(){
  if(typeof drawStd==='function'){drawStd();drawBeaute()}
  try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}
 }
-const setOn=x=>st.s===x.s&&st.c===x.c&&st.f===x.f&&st.t===x.t&&st.l===x.l&&JSON.stringify(st.m)===JSON.stringify(x.m)&&!st.b.only;
-function drawSets(){$('sets').innerHTML=SETS.map((x,i)=>{const sc=S.find(y=>y.id===x.s);return `<button type="button" class="st" data-set="${i}" aria-pressed="${setOn(x)}"><span class="th">${art(sc,'s')}</span><span>${x.n}</span></button>`}).join('')}
+const setOn=x=>setMatch(st)===SETS.indexOf(x);
+const setMatch=o=>SETS.findIndex(x=>o&&o.s===x.s&&o.c===x.c&&o.f===x.f&&o.t===x.t&&o.l===x.l&&JSON.stringify(o.m)===JSON.stringify(x.m)&&!(o.b&&o.b.only));
+let SETTH=[];
+function dressArt(x,sc){
+ const col=x.c<7?C[x.c][1]:sc.c[2],dk=`color-mix(in srgb,${col} 70%,#000)`,id='d'+x.s,tr=[78,86,97][x.t];
+ let fab='';
+ if(x.f===0)fab=`<path d="M36 62 Q20 100 14 112 L70 112 Q60 90 54 62Z" fill="${col}" opacity=".45"/><path d="M36 62 Q26 104 24 114 L78 114 Q64 92 54 62Z" fill="${col}" opacity=".4"/>`;
+ else if(x.f===1)fab=`<path d="M40 62 Q38 90 36 112 L44 112 Q46 88 46 62Z" fill="#fff" opacity=".35"/><path d="M52 66 Q58 92 62 112 L68 112 Q62 90 56 66Z" fill="#fff" opacity=".25"/>`;
+ else if(x.f===2)fab=Array.from({length:16},(_,i)=>`<circle cx="${22+(i*17)%48}" cy="${70+(i*13)%38}" r="${1.4+(i%3)*.6}" fill="#f7b6c9" opacity=".9"/>`).join('');
+ else if(x.f===3)fab=Array.from({length:18},(_,i)=>`<path d="M${22+(i*19)%50} ${68+(i*11)%40} l1.4 2 -1.4 2 -1.4 -2z" fill="#fff" opacity=".95"/>`).join('');
+ else if(x.f===4)fab=Array.from({length:7},(_,i)=>`<path d="M${24+i*7} 108 q4 -14 ${(i%2?-1:1)*3} -30" stroke="#fff" stroke-width=".9" fill="none" opacity=".6"/>`).join('');
+ else fab=`<path d="M18 110 q4 -5 8 0 q4 -5 8 0 q4 -5 8 0 q4 -5 8 0 q4 -5 8 0" stroke="#fff" stroke-width="1.1" fill="none" opacity=".8"/><path d="M38 44 h14 v12 h-14z" fill="#fff" opacity=".25"/>`;
+ const sparkle=x.m.includes(0)?Array.from({length:10},(_,i)=>`<circle cx="${8+(i*29)%86}" cy="${10+(i*17)%80}" r="1" fill="#ffe9a8"/>`).join(''):'';
+ return `<svg viewBox="0 0 100 125" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${dk}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${dk}"/></linearGradient></defs>
+ <path d="M36 60 Q20 104 12 114 L${tr} 114 Q${tr-6} 100 ${x.t?60:56} 78 Q54 66 54 60Z" fill="url(#${id})"/>${fab}
+ <path d="M36 42 Q45 38 54 42 L55 62 Q45 66 35 62Z" fill="${col}"/><rect x="42.5" y="33" width="5" height="7" fill="#e9c4a8"/><circle cx="45" cy="28" r="6.2" fill="#e9c4a8"/><path d="M38.6 27 Q45 15 51.4 27 Q50 20 45 19 Q40 20 38.6 27Z" fill="#3a2418"/>${sparkle}</svg>`}
+function drawSets(){$('sets').innerHTML=SETS.map((x,i)=>{const sc=S.find(y=>y.id===x.s),on=setMatch(st)===i;
+  return `<button type="button" class="sc" data-set="${i}" aria-pressed="${on}"><span class="pv">${SETTH.includes(i)?`<img alt="" data-th="${i}">`:art(sc,'s')+dressArt(x,sc)}</span><b>${x.n}</b><small>Robe ${x.c<7?C[x.c][0].toLowerCase():'selon le décor'} · ${F[x.f][0].toLowerCase()} · traîne ${T[x.t][0].toLowerCase()}<br>${L[x.l][0]} · ${M[x.m[0]][0].toLowerCase()}</small></button>`}).join('');
+ document.querySelectorAll('#sets img[data-th]').forEach(im=>objUrl('/api/setthumb/'+im.dataset.th+'.jpg').then(u=>im.src=u).catch(()=>{}))}
+async function loadSetTh(){try{SETTH=(await api('/api/setthumbs')).have}catch(e){SETTH=[]}drawSets()}
 document.addEventListener('click',ev=>{const sb=ev.target.closest('[data-set]');if(sb){const x=SETS[+sb.dataset.set],sc=S.find(y=>y.id===x.s);st.s=x.s;st.cat=sc.cat;st.c=x.c;st.f=x.f;st.t=x.t;st.l=x.l;st.m=[...x.m];st.b.only=false;draw();return}
  const e1=ev.target.closest('[data-eng]');if(e1){st.eng=e1.dataset.eng;draw();return}
  const b=ev.target.closest('[data-s],[data-k],[data-cat]');if(!b)return;
@@ -384,7 +447,7 @@ let galInit=false;
 async function refresh(){
  try{me=await api('/api/me')}catch(e){me={pass:false,hf:null}}
  pickMode();$('login').hidden=!!me.pass;$('demo').hidden=!(cfg.demo&&mode==='fal');draw();
- if(me.pass&&!galInit){galInit=true;loadGal();loadPre()}
+ if(me.pass&&!galInit){galInit=true;loadGal();loadPre();loadSetTh()}
  if(!me.pass)galInit=false;
 }
 function drawAcct(){
@@ -507,7 +570,7 @@ const cmpEl=(a,b)=>{const d=document.createElement('div');d.className='cmp';cons
 /* plein écran */
 let FS={list:[],i:0};
 async function fsShow(){const it=FS.list[FS.i];$('fsl').textContent=it.label;$('fsn').textContent=`${FS.i+1} / ${FS.list.length}`;$('fsp').style.visibility=$('fsnx').style.visibility=FS.list.length>1?'visible':'hidden';
- $('fsd').style.display=it.name?'':'none';$('fsdel').style.display=it.hid?'':'none';$('fsr').style.display=it.hs?'':'none';$('fsu').style.display=it.name?'':'none';$('fss').style.display=it.name?'':'none';$('fsw').style.display=it.name?'':'none';$('fs4').style.display=/\/api\/img\//.test(it.path||it.src||'')&&it.name?'':'none';
+ $('fsd').style.display=it.name?'':'none';$('fsdel').style.display=it.hid?'':'none';$('fsr').style.display=it.hs?'':'none';$('fsu').style.display=it.name?'':'none';$('fss').style.display=it.name?'':'none';$('fsw').style.display=it.name?'':'none';$('fst').style.display=(it.setIdx>=0&&it.name)?'':'none';$('fs4').style.display=/\/api\/img\//.test(it.path||it.src||'')&&it.name?'':'none';
  $('fsc').hidden=!it.cmp;$('fsi').hidden=!!it.cmp;
  if(it.cmp){$('fsc').textContent='';$('fsc').append(cmpEl(it.cmp[0],it.cmp[1]));return}
  $('fsi').src='';try{$('fsi').src=await objUrl(it.src)}catch(e){$('fsi').alt='Image indisponible'}}
@@ -519,7 +582,7 @@ $('fsnx').onclick=()=>{FS.i=(FS.i+1)%FS.list.length;$('fs').classList.remove('z'
 $('fsd').onclick=()=>{const it=FS.list[FS.i];if(it.name)dl(it.src,it.name)};
 $('fsi').onclick=()=>$('fs').classList.toggle('z');
 $('fsdel').onclick=async()=>{const it=FS.list[FS.i];if(!it.hid||!confirm('Supprimer cette retouche ?'))return;try{await api('/api/history/'+it.hid,{method:'DELETE'})}catch(e){}fsClose();loadGal()};
-const tab=t=>{$('tc').hidden=t!=='c';$('tg').hidden=t!=='g';document.querySelectorAll('#tabs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));window.scrollTo({top:0})};
+const tab=t=>{$('tc').hidden=t!=='c';$('tg').hidden=t!=='g';$('tr').hidden=t!=='r';document.querySelectorAll('#tabs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));window.scrollTo({top:0})};
 document.querySelectorAll('#tabs .chip').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);if(b.dataset.tab==='g')loadGal()});
 $('fss').onclick=async()=>{const it=FS.list[FS.i];if(!it.name)return;if(!(st.std.names||'').trim()){alert('Écris d\'abord les noms du couple dans la section 5 (Save the date).');return}
  try{const c=await composeStd(it.raw||it.src);FS.list[FS.i]={...it,raw:it.raw||it.src,src:c,label:it.label.replace(/ · Save the date$/,'')+' · Save the date',name:'save-the-date-'+(it.name||'img').replace(/^.*?-/,'')};fsShow()}catch(e){alert('Impossible d\'ajouter le texte')}};
@@ -530,7 +593,7 @@ async function show(urls,before,label,append,paths){
  const g=$('rg');if(!append)g.textContent='';
  let comp=urls.map(()=>null);if(stOn()){try{comp=await Promise.all(urls.map(u=>composeStd(u)))}catch(e){comp=urls.map(()=>null)}}
  if(label){const h=document.createElement('p');h.style.cssText='grid-column:1/-1;margin:6px 0 0;font-weight:700';h.textContent=label;g.append(h)}
- const all=[{src:before,label:'Avant'},...urls.map((u,i)=>({src:comp[i]||u,path:(paths||urls)[i],ai:(paths&&paths[i]!==u)?paths[i]:'',raw:u,label:(urls.length>1?`Version ${i+1}`:'Après')+(comp[i]?' · Save the date':''),name:comp[i]?`save-the-date-${i+1}.jpg`:`retouche-feerique-${i+1}.jpg`}))];
+ const all=[{src:before,label:'Avant'},...urls.map((u,i)=>({setIdx:setMatch(st),src:comp[i]||u,path:(paths||urls)[i],ai:(paths&&paths[i]!==u)?paths[i]:'',raw:u,label:(urls.length>1?`Version ${i+1}`:'Après')+(comp[i]?' · Save the date':''),name:comp[i]?`save-the-date-${i+1}.jpg`:`retouche-feerique-${i+1}.jpg`}))];
  all.forEach((it,idx)=>{const f=document.createElement('figure'),im=document.createElement('img');im.alt=it.label;im.style.cursor='zoom-in';im.onclick=()=>fsOpen(all,idx);objUrl(it.src).then(u=>im.src=u).catch(()=>{im.alt='Image indisponible'});
   const c=document.createElement('figcaption'),sp=document.createElement('span');sp.textContent=it.label;c.append(sp);
   const o=document.createElement('button');o.type='button';o.textContent='Plein écran';o.onclick=()=>fsOpen(all,idx);c.append(o);
@@ -603,11 +666,91 @@ $('fs4').onclick=async()=>{const it=FS.list[FS.i],m=(it.path||it.src||'').match(
  try{const j=await api('/api/upscale',{method:'POST',body:JSON.stringify({id:m[1],idx:+m[2]})});const t0=Date.now();
   for(;;){await sleep(4000);const r=await api('/api/result/'+j.id);if(r.state==='done'){await show(r.images,it.src,'Version 4K',false);setState('Version 4K prête, enregistrée dans la Galerie.');loadGal();break}
    if(r.state==='error'){setState(r.error,true);break}if(Date.now()-t0>300000){setState('Ça prend trop de temps. Réessaie.',true);break}}}catch(e){setState(e.message,true)}};
+$('fst').onclick=async()=>{const it=FS.list[FS.i];if(!(it.setIdx>=0))return;try{const im=await loadImg(await objUrl(it.raw||it.src)),c=document.createElement('canvas');c.width=360;c.height=450;const k=Math.max(360/im.width,450/im.height),x=c.getContext('2d');x.drawImage(im,(360-im.width*k)/2,(450-im.height*k)/2,im.width*k,im.height*k);
+ await api('/api/setthumb',{method:'POST',body:JSON.stringify({i:it.setIdx,data:c.toDataURL('image/jpeg',.82)})});await loadSetTh();alert('Cette photo est maintenant l\'aperçu du set « '+SETS[it.setIdx].n+' ».')}catch(e){alert('Impossible : '+e.message)}};
 $('bk').onclick=()=>dl('/api/backup','sauvegarde-retouche.tgz');
 function drawShare(){const e=$('gshare');if(!e)return;e.textContent='';if(!gfil.startsWith('c:'))return;const c=gfil.slice(2);
  const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='Lien à envoyer à '+c;b.onclick=async()=>{try{const r=await api('/api/share',{method:'POST',body:JSON.stringify({client:c})});
   if(navigator.share){try{await navigator.share({title:'Tes photos',url:r.url});return}catch(x){}}try{await navigator.clipboard.writeText(r.url);setState('Lien copié : '+r.url,false);alert('Lien copié :\n'+r.url)}catch(x){prompt('Copie ce lien :',r.url)}}catch(x){alert(x.message)}};
  const d=document.createElement('button');d.type='button';d.className='chip';d.style.marginLeft='8px';d.textContent='Désactiver le lien';d.onclick=async()=>{if(!confirm('Le lien de '+c+' ne marchera plus. Continuer ?'))return;try{await api('/api/share',{method:'POST',body:JSON.stringify({client:c,revoke:true})});alert('Lien désactivé')}catch(x){alert(x.message)}};e.append(b,d)}
+
+/* retouche classique : étalonnage doré + glow, visages protégés (aucune IA) */
+const STY=[
+ {n:'Doré',d:'Heure dorée, glow chaud',p:{s:85,g:55,w:55,e:8,c:55,fade:.05,sat:1.06,gr:.5,hl:.35}},
+ {n:'Crème lumineux',d:'Clair, aérien, doux',p:{s:90,g:45,w:30,e:22,c:65,fade:.10,sat:.9,gr:.35,hl:.5}},
+ {n:'Pêche douce',d:'Peau chaude, pastel',p:{s:85,g:40,w:40,e:14,c:65,fade:.07,sat:.98,gr:.3,hl:.4}},
+ {n:'Naturel +',d:'Léger, presque invisible',p:{s:45,g:25,w:25,e:6,c:35,fade:.03,sat:1.02,gr:.2,hl:.2}}
+];
+let TR={i:0,p:{...STY[0].p},files:[]};
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
+function gradePx(d,P,k){ // d: ImageData.data, modifie sur place (sans glow)
+ const ex=Math.pow(2,P.e/50*.7),wm=P.w/100,fade=P.fade,ct=1-(P.c/100)*.28,sat=P.sat,gr=P.gr,hl=P.hl;
+ for(let i=0;i<d.length;i+=4){
+  let r=d[i]/255*ex,g=d[i+1]/255*ex,b=d[i+2]/255*ex;
+  r*=1+.11*wm;g*=1+.035*wm;b*=1-.16*wm;
+  const mx=Math.max(r,g,b);if(mx>.74){const f=(.74+(mx-.74)*(1-hl))/mx;r*=f;g*=f;b*=f}
+  if(g>r&&g>b){const t=gr*(g-Math.max(r,b))*.9;g-=t*.55;r+=t*.4}
+  r=fade+r*(1-fade);g=fade+g*(1-fade);b=fade+b*(1-fade);
+  r=.5+(r-.5)*ct;g=.5+(g-.5)*ct;b=.5+(b-.5)*ct;
+  const y=.299*r+.587*g+.114*b;r=y+(r-y)*sat;g=y+(g-y)*sat;b=y+(b-y)*sat;
+  const o=d[i];d[i]=clamp(r*255,0,255);const o1=d[i+1];d[i+1]=clamp(g*255,0,255);const o2=d[i+2];d[i+2]=clamp(b*255,0,255);
+  if(k<1){d[i]=o+(d[i]-o)*k;d[i+1]=o1+(d[i+1]-o1)*k;d[i+2]=o2+(d[i+2]-o2)*k}
+ }}
+async function classic(src,P,protect,ref){
+ const im=await loadImg(await objUrl(src)),M=3000,k0=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*k0),H=Math.round(im.naturalHeight*k0);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,H);
+ const img=cx.getImageData(0,0,W,H),d=img.data,base=new Uint8ClampedArray(d);
+ /* masque visages */
+ let fm=null,noFace=false;
+ if(protect){try{const fr=await detectFaces(im);if(fr.length){const mc=document.createElement('canvas');mc.width=W;mc.height=H;const m=mc.getContext('2d');m.fillStyle='#fff';
+   fr.forEach(f=>{const mm=[(f.eyes[0][0]+f.eyes[1][0])/2,(f.eyes[0][1]+f.eyes[1][1])/2],dd=Math.hypot(f.eyes[1][0]-f.eyes[0][0],f.eyes[1][1]-f.eyes[0][1]);m.beginPath();
+    f.oval.forEach((p,i)=>{const x=(mm[0]+(p[0]-mm[0])*1.18)*k0,y=(mm[1]+(p[1]-mm[1])*1.12)*k0;i?m.lineTo(x,y):m.moveTo(x,y)});m.closePath();m.fill()});
+   const md=m.getImageData(0,0,W,H).data;fm=new Float32Array(W*H);for(let i=0;i<W*H;i++)fm[i]=md[i*4]/255;boxBlur(fm,W,H,Math.max(3,Math.round(W*.006)))}}catch(e){noFace=true}}
+ const k=P.s/100;gradePx(d,P,k);
+ const noGlow=new Uint8ClampedArray(d);
+ /* glow : hautes lumières floutées, teintées chaud, en mode « écran » */
+ const ga=P.g/100*k;
+ if(ga>0&&!(protect&&noFace)){
+  const sw=Math.round(W/6),sh=Math.round(H/6),sc=document.createElement('canvas');sc.width=sw;sc.height=sh;const sx=sc.getContext('2d',{willReadFrequently:true});sx.drawImage(cv,0,0,sw,sh);
+  // cv contient encore l'original : on met l'image étalonnée dans un canvas temporaire
+  const gc=document.createElement('canvas');gc.width=W;gc.height=H;gc.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(noGlow),W,H),0,0);sx.clearRect(0,0,sw,sh);sx.drawImage(gc,0,0,sw,sh);
+  const sd=sx.getImageData(0,0,sw,sh).data,ch=[new Float32Array(sw*sh),new Float32Array(sw*sh),new Float32Array(sw*sh)];
+  for(let i=0;i<sw*sh;i++){const r=sd[i*4]/255,g=sd[i*4+1]/255,b=sd[i*4+2]/255,y=.299*r+.587*g+.114*b,t=clamp((y-.5)/.4,0,1),a=t*t*(3-2*t);ch[0][i]=r*a;ch[1][i]=g*a;ch[2][i]=b*a}
+  const rad=Math.max(2,Math.round(sw*.035));ch.forEach(c=>boxBlur(c,sw,sh,rad));
+  const gl=new ImageData(sw,sh);for(let i=0;i<sw*sh;i++){gl.data[i*4]=clamp(ch[0][i]*255*1.05,0,255);gl.data[i*4+1]=clamp(ch[1][i]*255*.92,0,255);gl.data[i*4+2]=clamp(ch[2][i]*255*.7,0,255);gl.data[i*4+3]=255}
+  sx.putImageData(gl,0,0);const bc=document.createElement('canvas');bc.width=W;bc.height=H;const bx=bc.getContext('2d',{willReadFrequently:true});bx.imageSmoothingQuality='high';bx.drawImage(sc,0,0,W,H);
+  const bd=bx.getImageData(0,0,W,H).data;
+  for(let i=0,p=0;i<d.length;i+=4,p++){const a=ga*.9;for(let c=0;c<3;c++){const x=d[i+c]/255,y=bd[i+c]/255*a;d[i+c]=255*(1-(1-x)*(1-y))}}
+ }
+ /* visages : retour à l'étalonnage seul, jamais de glow */
+ if(fm){for(let i=0,p=0;i<d.length;i+=4,p++){const m=fm[p];if(m>0){for(let c=0;c<3;c++)d[i+c]=d[i+c]+(noGlow[i+c]-d[i+c])*m}}}
+ cx.putImageData(img,0,0);
+ return{url:cv.toDataURL('image/jpeg',.94),noFace:noFace||(protect&&!fm)}
+}
+function drawTr(){
+ $('trp').innerHTML='';STY.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',TR.i===i);b.dataset.sty=i;b.innerHTML=`<canvas width="240" height="180"></canvas><b>${x.n}</b><small>${x.d}</small>`;$('trp').append(b);
+  const c=b.querySelector('canvas'),g=c.getContext('2d'),gr=g.createLinearGradient(0,0,240,180);gr.addColorStop(0,'#3b6a7a');gr.addColorStop(.5,'#c9a98a');gr.addColorStop(1,'#f6e3c6');g.fillStyle=gr;g.fillRect(0,0,240,180);
+  if(TR.files[0]){loadImg(TR.files[0]).then(im=>{const k=Math.max(240/im.width,180/im.height);g.drawImage(im,(240-im.width*k)/2,(180-im.height*k)/2,im.width*k,im.height*k);const id=g.getImageData(0,0,240,180);gradePx(id.data,{...x.p},x.p.s/100);g.putImageData(id,0,0)}).catch(()=>{})}});
+ const P=TR.p;for(const [k,id] of [['s','r_s'],['g','r_g'],['w','r_w'],['e','r_e'],['c','r_c']]){$(id).value=P[k];$('v_'+k).textContent=P[k]}
+}
+$('trp').addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(!b)return;TR.i=+b.dataset.sty;TR.p={...STY[TR.i].p};drawTr()});
+for(const [k,id] of [['s','r_s'],['g','r_g'],['w','r_w'],['e','r_e'],['c','r_c']])$(id).addEventListener('input',()=>{TR.p[k]=+$(id).value;$('v_'+k).textContent=$(id).value});
+$('trf').addEventListener('change',async e=>{const l=[...e.target.files].slice(0,20);if(!l.length)return;try{TR.files=await Promise.all(l.map(loadPhoto))}catch(x){$('trs').textContent=x.message;return}
+ $('trt').textContent=TR.files.length+' photo'+(TR.files.length>1?'s':'')+' prête'+(TR.files.length>1?'s':'')+' · toucher pour changer';drawTr()});
+$('trgo').onclick=async()=>{
+ if(!TR.files.length){$('trs').textContent='Choisis d\'abord les photos.';return}
+ const btn=$('trgo');btn.disabled=true;$('trr').textContent='';let nf=false,ok=0;
+ for(let i=0;i<TR.files.length;i++){
+  $('trs').textContent=`Retouche ${i+1} sur ${TR.files.length}…`;
+  try{const r=await classic(TR.files[i],TR.p,$('r_f').checked);if(r.noFace)nf=true;
+   const f=document.createElement('figure');const wrap=document.createElement('div');wrap.append(cmpEl(TR.files[i],r.url));f.append(wrap);
+   const c=document.createElement('figcaption'),sp=document.createElement('span');sp.textContent='Glisse pour comparer';c.append(sp);
+   const b=document.createElement('button');b.type='button';b.className='main';b.textContent='Télécharger';b.onclick=()=>dl(r.url,`retouche-classique-${i+1}.jpg`);c.append(b);f.append(c);$('trr').append(f);
+   try{await api('/api/classic',{method:'POST',body:JSON.stringify({image:r.url,orig:TR.files[i],thumb:await thumb(TR.files[i]),label:'Retouche classique · '+STY[TR.i].n,client:$('trcli').value.trim(),settings:{classic:{i:TR.i,p:TR.p}}})})}catch(x){}
+   ok++}catch(x){$('trs').textContent='Erreur : '+x.message}}
+ $('trs').textContent=ok?`${ok} photo${ok>1?'s':''} retouchée${ok>1?'s':''}, enregistrée${ok>1?'s':''} dans la Galerie.`+(nf?' Visages non détectés : le glow a été désactivé pour les protéger.':''):$('trs').textContent;
+ btn.disabled=false;loadGal()};
+drawTr();
 /* galerie */
 let GAL=[],gfil='all',gsub='mine',hcur=null;
 const fmtT=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' '+new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -635,7 +778,7 @@ function drawGal(){
   bar.append(f,n);c.append(bar);g.append(c)});
 }
 function openItem(h){const list=[];if(h.thumb)list.push({src:h.thumb,label:'Avant · '+h.label});
- h.images.forEach((u,i)=>list.push({src:u,path:u,label:h.label+(h.images.length>1?` · version ${i+1}`:''),name:`retouche-${h.id.slice(0,6)}-${i+1}.jpg`,hid:h.id,hs:h.settings,ho:h.orig}));
+ h.images.forEach((u,i)=>list.push({setIdx:setMatch(h.settings&&h.settings.st),src:u,path:u,label:h.label+(h.images.length>1?` · version ${i+1}`:''),name:`retouche-${h.id.slice(0,6)}-${i+1}.jpg`,hid:h.id,hs:h.settings,ho:h.orig}));
  if(h.orig&&h.images.length)list.unshift({src:'',label:'Avant / Après',cmp:[h.orig,h.images[0]],hid:h.id});
  fsOpen(list,Math.max(0,list.findIndex(x=>x.name)))}
 async function loadHf(first){
@@ -663,7 +806,7 @@ $('go').addEventListener('click',async()=>{
   for(let pi=0;pi<photos.length;pi++){
    const cur=photos[pi],tag=photos.length>1?`Photo ${pi+1} sur ${photos.length}`:'';
    const settings={st:{...st,b:{...st.b},std:{...st.std}},tg:{keepfit:$('keepfit').checked,face:$('face').checked,pose:$('pose').checked,belly:$('belly').checked}};
-   const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:cur,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,engine:st.eng||'seedream',client:$('cli').value.trim(),label:st.b.only?`${K[st.k].n} · Beauté`:`${K[st.k].n} · ${(SETS.find(setOn)||{}).n||S.find(x=>x.id===st.s).n}`,thumb:await thumb(cur),settings})});
+   const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:cur,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,engine:st.eng||'seedream',client:$('cli').value.trim(),label:st.b.only?`${K[st.k].n} · Beauté`:`${K[st.k].n} · ${(SETS[setMatch(st)]||{}).n||S.find(x=>x.id===st.s).n}`,thumb:await thumb(cur),settings})});
    const t0=Date.now();
    for(;;){
     await sleep(4000);

@@ -74,3 +74,5 @@ Section 5 : lisser la peau (boutons, bleus), améliorer le visage, les cheveux, 
 - Bouton 4K (agrandissement Higgsfield), filigrane au téléchargement
 - Lien privé par cliente (`/s/<jeton>`, aperçu filigrané), désactivable
 - Presets enregistrés, sauvegarde automatique quotidienne (`data/backup`, 5 dernières), bouton « Télécharger la sauvegarde »
+- Retouche classique (onglet) : étalonnage doré + glow dans le navigateur, sans IA ni crédit, visages protégés
+- Sets avec aperçu de la robe ; bouton « Aperçu du set » pour utiliser une vraie photo comme vignette
