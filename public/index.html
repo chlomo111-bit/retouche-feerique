@@ -142,6 +142,14 @@ section{padding:22px 0;border-top:1px solid var(--line)}
 </style>
 <section>
  <div class="wrap">
+  <h2>Sets prêts</h2>
+  <p style="margin:0 0 10px;color:var(--mute);font-size:14px">Un clic = décor, robe, couleurs et lumière. Choisis ensuite jusqu'à 20 photos : toutes auront exactement le même set.</p>
+  <div class="styles" id="sets"></div>
+  <div class="row" style="margin-top:12px"><label class="f" for="cli" style="display:block;font-size:14px;color:var(--mute);margin-bottom:4px">Nom de la cliente (facultatif, pour regrouper ses photos)</label><input type="text" id="cli" maxlength="60" autocomplete="off" style="width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;color:var(--ink)"></div>
+ </div>
+</section>
+<section>
+ <div class="wrap">
   <h2>1. Séance et décor</h2>
   <h3 class="h3">Type de séance</h3><div class="chips" id="sess"></div>
   <h3 class="h3">Lieu</h3><div class="chips" id="cats"></div>
@@ -286,6 +294,18 @@ const K=[
  {n:'Save the date',who:'a couple',outfit:g=>`an elegant long ${g.replace(/^a /,'')} for her and a tailored suit in matching tones for him`,train:true,std:true,intro:'Romantic save-the-date couple photo'},
  {n:'Portrait / mode',who:'a person',outfit:g=>`a stylish editorial fashion outfit, ${g.replace(/^a /,'')}`,train:false,intro:'High-end editorial fashion portrait'}
 ];
+const SETS=[
+ {n:'Reine des fleurs',s:'fleurs',c:2,f:2,t:2,l:0,m:[1]},
+ {n:'Forêt enchantée',s:'foret',c:4,f:1,t:2,l:0,m:[2]},
+ {n:'Princesse céleste',s:'ciel',c:0,f:0,t:2,l:2,m:[0]},
+ {n:'Déesse dorée',s:'or',c:1,f:3,t:2,l:0,m:[0]},
+ {n:'Palais de givre',s:'givre',c:0,f:3,t:2,l:3,m:[0]},
+ {n:'Déesse du lac',s:'lac',c:3,f:1,t:2,l:1,m:[2]},
+ {n:'Plage dorée',s:'plage',c:0,f:1,t:1,l:0,m:[4]},
+ {n:'Paris romantique',s:'eiffel',c:2,f:5,t:1,l:0,m:[3]},
+ {n:'Champ de lavande',s:'lavande',c:6,f:0,t:1,l:0,m:[1]},
+ {n:'Santorin',s:'santorin',c:0,f:1,t:1,l:0,m:[4]}
+];
 const CAT=[['fee','Féerique'],['urbain','Urbain et ville'],['monu','Monuments'],['nat','Nature']];
 S.forEach(x=>x.cat='fee');
 S.push(
@@ -337,6 +357,7 @@ function draw(){
  chips('light',L,'l',x=>x[0]);chips('format',R,'r',x=>`${x[0]} · ${x[2]}`);chips('magic',M,'m',x=>x[0],true);
  chips('count',N.map(n=>[n+(n>1?' versions':' version')]),'n',x=>x[0]);
  const np=Math.max(1,photos.length),tot=N[st.n]*np;$('sum').innerHTML=`<b>${K[st.k].n} · ${st.b.only?'Beauté seule':s.n}</b><br>${np>1?np+' photos × ':''}${N[st.n]} image${N[st.n]>1?'s':''} · ≈ ${price(tot)}`;
+ drawSets();
  drawAcct();
  $('eng').innerHTML=[['seedream','Rapide'],['nano','Visage fidèle']].map(x=>`<button type="button" class="chip" data-eng="${x[0]}" aria-pressed="${(st.eng||'seedream')===x[0]}">${x[1]} · ${(cfg.engines&&cfg.engines[x[0]])||''} cr.</button>`).join('');
  $('lock').checked=st.lock!==false;
@@ -344,7 +365,10 @@ function draw(){
  if(typeof drawStd==='function'){drawStd();drawBeaute()}
  try{localStorage.setItem('feerie2',JSON.stringify(st))}catch(e){}
 }
-document.addEventListener('click',ev=>{const e1=ev.target.closest('[data-eng]');if(e1){st.eng=e1.dataset.eng;draw();return}
+const setOn=x=>st.s===x.s&&st.c===x.c&&st.f===x.f&&st.t===x.t&&st.l===x.l&&JSON.stringify(st.m)===JSON.stringify(x.m)&&!st.b.only;
+function drawSets(){$('sets').innerHTML=SETS.map((x,i)=>{const sc=S.find(y=>y.id===x.s);return `<button type="button" class="st" data-set="${i}" aria-pressed="${setOn(x)}"><span class="th">${art(sc,'s')}</span><span>${x.n}</span></button>`}).join('')}
+document.addEventListener('click',ev=>{const sb=ev.target.closest('[data-set]');if(sb){const x=SETS[+sb.dataset.set],sc=S.find(y=>y.id===x.s);st.s=x.s;st.cat=sc.cat;st.c=x.c;st.f=x.f;st.t=x.t;st.l=x.l;st.m=[...x.m];st.b.only=false;draw();return}
+ const e1=ev.target.closest('[data-eng]');if(e1){st.eng=e1.dataset.eng;draw();return}
  const b=ev.target.closest('[data-s],[data-k],[data-cat]');if(!b)return;
  if(b.dataset.cat){st.cat=b.dataset.cat;if(!S.find(x=>x.id===st.s&&x.cat===st.cat))st.s=S.find(x=>x.cat===st.cat).id}
  else if(b.dataset.s)st.s=b.dataset.s;
@@ -388,7 +412,7 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();PASS=$('pw').valu
 let photo='',photos=[];
 const loadPhoto=f=>new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.88))};img.onerror=()=>ko(new Error('Photo illisible'));img.src=u});
 function setPhotos(list){photos=list;photo=list[0]||'';$('prev').src=photo;$('prev').hidden=!photo;$('dropTxt').hidden=!!photo;$('drop').classList.toggle('has',!!photo);$('pcount').hidden=list.length<2;$('pcount').textContent=list.length+' photos';draw()}
-$('file').addEventListener('change',async e=>{const fs_=[...e.target.files].slice(0,12);if(!fs_.length)return;try{setPhotos(await Promise.all(fs_.map(loadPhoto)))}catch(x){setState(x.message,true)}});
+$('file').addEventListener('change',async e=>{const fs_=[...e.target.files].slice(0,20);if(!fs_.length)return;try{setPhotos(await Promise.all(fs_.map(loadPhoto)))}catch(x){setState(x.message,true)}});
 $('swap').addEventListener('click',e=>{e.preventDefault();$('file').click()});
 
 /* commande */
@@ -639,7 +663,7 @@ $('go').addEventListener('click',async()=>{
   for(let pi=0;pi<photos.length;pi++){
    const cur=photos[pi],tag=photos.length>1?`Photo ${pi+1} sur ${photos.length}`:'';
    const settings={st:{...st,b:{...st.b},std:{...st.std}},tg:{keepfit:$('keepfit').checked,face:$('face').checked,pose:$('pose').checked,belly:$('belly').checked}};
-   const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:cur,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,engine:st.eng||'seedream',label:st.b.only?`${K[st.k].n} · Beauté`:`${K[st.k].n} · ${S.find(x=>x.id===st.s).n}`,thumb:await thumb(cur),settings})});
+   const j=await api('/api/retouche',{method:'POST',body:JSON.stringify({image:cur,prompt:prompt_(),aspect:R[st.r][1],count:n,provider:mode,engine:st.eng||'seedream',client:$('cli').value.trim(),label:st.b.only?`${K[st.k].n} · Beauté`:`${K[st.k].n} · ${(SETS.find(setOn)||{}).n||S.find(x=>x.id===st.s).n}`,thumb:await thumb(cur),settings})});
    const t0=Date.now();
    for(;;){
     await sleep(4000);

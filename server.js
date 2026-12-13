@@ -330,7 +330,7 @@ const server = http.createServer(async (req, res) => {
       if (!/^data:image\/(jpeg|png);base64,/.test(b.image || '')) return send(res, 400, { error: 'Photo invalide' });
       if (typeof b.prompt !== 'string' || b.prompt.length < 20 || b.prompt.length > 3000) return send(res, 400, { error: 'Commande invalide' });
       const id = crypto.randomUUID();
-      const job = { provider: prov, created: Date.now(), count, label: String(b.label || '').slice(0, 90), thumb: typeof b.thumb === 'string' && b.thumb.length < 400000 ? b.thumb : '', orig: b.image, settings: b.settings && JSON.stringify(b.settings).length < 4000 ? b.settings : null, engine: b.engine === 'nano' ? 'nano' : 'seedream' };
+      const job = { provider: prov, created: Date.now(), count, label: String(b.label || '').slice(0, 90), thumb: typeof b.thumb === 'string' && b.thumb.length < 400000 ? b.thumb : '', orig: b.image, settings: b.settings && JSON.stringify(b.settings).length < 4000 ? b.settings : null, engine: b.engine === 'nano' ? 'nano' : 'seedream', client: String(b.client || '').trim().slice(0, 60) };
       if (prov === 'hf') {
         const cr = count * engOf(b).cr;
         if (!takeHf(cr)) return send(res, 429, { error: `Plafond du jour atteint (${HF_MAX_DAY} crédits Higgsfield). Il se remet à zéro demain.` });
